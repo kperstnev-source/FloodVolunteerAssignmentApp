@@ -522,7 +522,10 @@ export default function App() {
               </div>
               <div className="volunteer-list">
                 {visible.map((v, i) => (
-                  <Card className="volunteer-card" key={v.id}>
+                  <Card
+                    className={`volunteer-card ${v.id === 2 ? "volunteer-card--selected-layout" : ""}`}
+                    key={v.id}
+                  >
                     <div className="volunteer-main">
                       <Avatar name={v.name} tone={v.tone} />
                       <div className="volunteer-info">
@@ -546,15 +549,13 @@ export default function App() {
                       {screen === "replacement" && i === 0 && (
                         <span className="recommended">Odporúčané</span>
                       )}
-                      {(filtered || screen === "replacement") && (
-                        <Button
-                          className="assign-button"
-                          onClick={() => assign(v)}
-                          disabled={screen !== "replacement" && !!assigned}
-                        >
-                          Priradiť <Icon name="plus" size={14} />
-                        </Button>
-                      )}
+                      <Button
+                        className="assign-button"
+                        onClick={() => assign(v)}
+                        disabled={screen !== "replacement" && !!assigned}
+                      >
+                        Priradiť <Icon name="plus" size={14} />
+                      </Button>
                     </div>
                   </Card>
                 ))}

@@ -281,6 +281,10 @@
 .volunteer-card {
   padding: 16px;
 }
+.volunteer-card--selected-layout {
+  display: flex;
+  flex-direction: column;
+}
 .volunteer-main {
   display: flex;
   align-items: center;
