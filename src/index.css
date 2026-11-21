@@ -332,6 +332,13 @@
   font-weight: 600;
   letter-spacing: -0.15px;
 }
+.volunteer-info .volunteer-name--lukas {
+  height: fit-content;
+  background-color: rgb(255, 255, 255);
+  border-width: 1px;
+  border-color: rgb(0, 0, 0);
+  border-style: none;
+}
 .volunteer-info > span {
   font-size: 10px;
   color: var(--muted);
@@ -381,6 +388,16 @@
   padding: 5px 9px;
   font-size: 10px;
   gap: 6px;
+}
+.assign-button--lukas {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    rgba(0, 0, 0, 0.25) 0 4px 4px 0,
+    rgba(0, 0, 0, 0.25) 0 4px 4px 0 inset;
+  --figma-make-local-effect-type: INNER_SHADOW;
 }
 .list-end {
   display: flex;

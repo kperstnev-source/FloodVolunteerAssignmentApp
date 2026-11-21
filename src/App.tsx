@@ -529,7 +529,9 @@ export default function App() {
                     <div className="volunteer-main">
                       <Avatar name={v.name} tone={v.tone} />
                       <div className="volunteer-info">
-                        <strong>{v.name}</strong>
+                        <strong className={v.id === 6 ? "volunteer-name--lukas" : undefined}>
+                          {v.name}
+                        </strong>
                         <span>
                           <Icon name={professions[v.profession]} size={13} />
                           {v.profession}
@@ -550,7 +552,7 @@ export default function App() {
                         <span className="recommended">Odporúčané</span>
                       )}
                       <Button
-                        className="assign-button"
+                        className={`assign-button ${v.id === 6 ? "assign-button--lukas" : ""}`}
                         onClick={() => assign(v)}
                         disabled={screen !== "replacement" && !!assigned}
                       >
