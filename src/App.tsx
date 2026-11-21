@@ -167,7 +167,6 @@ export default function App() {
                 onClick={openFilter}
                 aria-label="Vyhľadať a filtrovať dobrovoľníkov"
               >
-                <Icon name="search" size={22} />
                 {filtered && <i className="filter-dot" />}
               </Button>
             )}
