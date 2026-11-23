@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, Heading, Icon, Range, type IconName } from "./ui";
 
 type Profession = "Lekár" | "Hasič" | "Zdravotník" | "Vodič";
+type ZoneId = "A" | "B" | "C";
 type Volunteer = {
   id: number;
   name: string;
@@ -14,10 +15,10 @@ const volunteers: Volunteer[] = [
   { id: 2, name: "Ján Novák", profession: "Hasič", distance: 0.8, tone: "sand" },
   { id: 3, name: "Katarína Horváthová", profession: "Zdravotník", distance: 0.6, tone: "lavender" },
   { id: 4, name: "Peter Sabo", profession: "Lekár", distance: 1.5, tone: "blue" },
-  { id: 5, name: "Zuzana Vargová", profession: "Lekár", distance: 1.8, tone: "rose" },
+  { id: 5, name: "Zuzana Vargová", profession: "Hasič", distance: 1.8, tone: "rose" },
   { id: 6, name: "Lukáš Tóth", profession: "Vodič", distance: 2.4, tone: "sand" },
-  { id: 7, name: "Michaela Šimková", profession: "Zdravotník", distance: 3.1, tone: "sage" },
-  { id: 8, name: "Tomáš Baláž", profession: "Hasič", distance: 4.2, tone: "lavender" },
+  { id: 7, name: "Michaela Šimková", profession: "Vodič", distance: 3.1, tone: "sage" },
+  { id: 8, name: "Tomáš Baláž", profession: "Vodič", distance: 4.2, tone: "lavender" },
   { id: 9, name: "Ivan Petrov", profession: "Lekár", distance: 1.7, tone: "rose" },
 ];
 const professions: Record<Profession, IconName> = {
@@ -26,8 +27,43 @@ const professions: Record<Profession, IconName> = {
   Zdravotník: "heart",
   Vodič: "car",
 };
-const initialZoneB = ["Zuzana Vargová", "Michaela Šimková"];
-const initialZoneC = ["Tomáš Baláž"];
+type ZoneMember = Pick<Volunteer, "name" | "profession" | "tone">;
+const zoneConfigs: Record<
+  ZoneId,
+  {
+    title: string;
+    location: string;
+    requirements: Partial<Record<Profession, number>>;
+    initialMembers: ZoneMember[];
+  }
+> = {
+  A: {
+    title: "Zdravotná pomoc",
+    location: "Staré Mesto",
+    requirements: { Lekár: 2, Zdravotník: 1 },
+    initialMembers: [
+      { name: "Eva Malá", profession: "Zdravotník", tone: "sage" },
+      { name: "Ivan Petrov", profession: "Lekár", tone: "sand" },
+    ],
+  },
+  B: {
+    title: "Evakuácia",
+    location: "Centrum",
+    requirements: { Hasič: 2, Vodič: 1 },
+    initialMembers: [
+      { name: "Zuzana Vargová", profession: "Hasič", tone: "rose" },
+      { name: "Michaela Šimková", profession: "Vodič", tone: "sage" },
+    ],
+  },
+  C: {
+    title: "Zásobovanie",
+    location: "Nábrežie",
+    requirements: { Vodič: 1, Zdravotník: 1 },
+    initialMembers: [{ name: "Tomáš Baláž", profession: "Vodič", tone: "lavender" }],
+  },
+};
+const zoneIds: ZoneId[] = ["A", "B", "C"];
+const emptyAssignments = (): Record<ZoneId, Volunteer[]> => ({ A: [], B: [], C: [] });
 const km = (n: number) => `${n.toLocaleString("sk-SK")} km`;
 const initials = (name: string) =>
   name
@@ -51,23 +87,27 @@ function Avatar({
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<"list" | "filter" | "map" | "replacement">("list");
+  const [screen, setScreen] = useState<"list" | "filter" | "map" | "replacement" | "zoneChoice">(
+    "list",
+  );
   const [profession, setProfession] = useState<Profession | null>(null);
   const [distance, setDistance] = useState(5);
   const [draftProfession, setDraftProfession] = useState<Profession | null>(null);
   const [draftDistance, setDraftDistance] = useState(5);
-  const [assigned, setAssigned] = useState<Volunteer | null>(null);
+  const [assignments, setAssignments] = useState<Record<ZoneId, Volunteer[]>>(emptyAssignments());
+  const [pendingVolunteer, setPendingVolunteer] = useState<Volunteer | null>(null);
   const [dropout, setDropout] = useState(false);
   const [dropoutOccurred, setDropoutOccurred] = useState(false);
-  const [replacement, setReplacement] = useState<Volunteer | null>(null);
   const [toast, setToast] = useState("");
-  const [selectedZone, setSelectedZone] = useState("A");
+  const [selectedZone, setSelectedZone] = useState<ZoneId>("A");
   const [zoom, setZoom] = useState(1);
   const filtered = profession !== null || distance < 5;
   const listedVolunteers = volunteers.filter(
     (v) => ![5, 7, 8].includes(v.id) && (v.id !== 9 || dropout),
   );
-  const isAssigned = (v: Volunteer) => v.id === assigned?.id || v.id === replacement?.id;
+  const assignedZone = (v: Volunteer) =>
+    zoneIds.find((zoneId) => assignments[zoneId].some((member) => member.id === v.id));
+  const isAssigned = (v: Volunteer) => Boolean(assignedZone(v));
   const isUnavailable = (v: Volunteer) => v.id === 9 && dropout;
   const free = listedVolunteers.filter((v) => !isAssigned(v) && !isUnavailable(v));
   const visible =
@@ -80,17 +120,39 @@ export default function App() {
       : listedVolunteers.filter(
           (v) => (!profession || v.profession === profession) && v.distance <= distance,
         );
-  const countA = 2 + (assigned ? 1 : 0) - (dropout ? 1 : 0) + (replacement ? 1 : 0);
+  const zoneMembers = (zoneId: ZoneId): ZoneMember[] => [
+    ...zoneConfigs[zoneId].initialMembers.filter(
+      (member) => !(zoneId === "A" && member.name === "Ivan Petrov" && dropout),
+    ),
+    ...assignments[zoneId],
+  ];
+  const zoneCapacity = (zoneId: ZoneId) =>
+    Object.values(zoneConfigs[zoneId].requirements).reduce((sum, count) => sum + count, 0);
+  const zoneCount = (zoneId: ZoneId) => zoneMembers(zoneId).length;
+  const roleCount = (zoneId: ZoneId, profession: Profession) =>
+    zoneMembers(zoneId).filter((member) => member.profession === profession).length;
+  const zoneAvailability = (zoneId: ZoneId, profession: Profession) => {
+    if (zoneCount(zoneId) >= zoneCapacity(zoneId)) {
+      return { available: false, reason: "Plne obsadená" };
+    }
+    const required = zoneConfigs[zoneId].requirements[profession] ?? 0;
+    if (required === 0 || roleCount(zoneId, profession) >= required) {
+      return { available: false, reason: `Nepotrebuje ${profession}` };
+    }
+    return { available: true, reason: "Voľné miesto" };
+  };
+  const countA = zoneCount("A");
+  const needsReplacement = dropout && roleCount("A", "Lekár") < 2;
 
   useEffect(() => {
-    if (!assigned || dropoutOccurred) return;
+    if (countA !== 3 || dropoutOccurred) return;
     const timer = setTimeout(() => {
       setDropout(true);
       setDropoutOccurred(true);
       setToast("");
     }, 5000);
     return () => clearTimeout(timer);
-  }, [assigned, dropoutOccurred]);
+  }, [countA, dropoutOccurred]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 3500);
@@ -102,29 +164,36 @@ export default function App() {
     setScreen("filter");
   };
   const assign = (v: Volunteer) => {
-    if (countA >= 3) {
-      setToast("Zóna A je plne obsadená");
+    if (screen === "replacement") {
+      if (!zoneAvailability("A", v.profession).available) {
+        setToast("Zóna A je plne obsadená");
+        return;
+      }
+      assignToZone(v, "A");
       return;
     }
-    if (screen === "replacement" || (dropout && !replacement)) {
-      setReplacement(v);
-      setToast(`Priradenie do Zóny A: ${v.name}`);
-    } else {
-      setAssigned(v);
-      setToast(`Priradenie do Zóny A: ${v.name}`);
-    }
-    setSelectedZone("A");
+    setPendingVolunteer(v);
+    setScreen("zoneChoice");
+  };
+  const assignToZone = (v: Volunteer, zoneId: ZoneId) => {
+    if (!zoneAvailability(zoneId, v.profession).available) return;
+    setAssignments((current) => ({
+      ...current,
+      [zoneId]: [...current[zoneId], v],
+    }));
+    setPendingVolunteer(null);
+    setSelectedZone(zoneId);
+    setToast(`Priradenie do Zóny ${zoneId}: ${v.name}`);
     setScreen("map");
   };
-  const needsReplacement = dropout && !replacement;
   const reset = () => {
     setScreen("list");
     setProfession(null);
     setDistance(5);
-    setAssigned(null);
+    setAssignments(emptyAssignments());
+    setPendingVolunteer(null);
     setDropout(false);
     setDropoutOccurred(false);
-    setReplacement(null);
     setToast("");
     setSelectedZone("A");
   };
@@ -152,11 +221,13 @@ export default function App() {
         </div>
         <header className="app-header">
           <div className="title-row">
-            {(screen === "filter" || screen === "replacement") && (
+            {(screen === "filter" || screen === "replacement" || screen === "zoneChoice") && (
               <Button
                 variant="icon"
                 aria-label="Späť"
-                onClick={() => setScreen(screen === "filter" ? "list" : "map")}
+                onClick={() =>
+                  setScreen(screen === "filter" || screen === "zoneChoice" ? "list" : "map")
+                }
               >
                 <Icon name="arrow" />
               </Button>
@@ -168,7 +239,9 @@ export default function App() {
                   ? "Mapa"
                   : screen === "replacement"
                     ? "Výber náhrady"
-                    : "Dobrovoľníci"}
+                    : screen === "zoneChoice"
+                      ? "Výber zóny"
+                      : "Dobrovoľníci"}
             </Heading>
             {(screen === "list" || screen === "map") && (
               <Button variant="icon" aria-label="Nastavenia – mimo rozsahu prototypu">
@@ -195,7 +268,9 @@ export default function App() {
                 ? "Aktuálny prehľad tímov v teréne."
                 : screen === "replacement"
                   ? "Voľní lekári do 2 km od Zóny A."
-                  : "Ľudia pripravení pomôcť vo vašom okolí."}
+                  : screen === "zoneChoice"
+                    ? `Vyberte vhodnú zónu pre profesiu ${pendingVolunteer?.profession ?? ""}.`
+                    : "Ľudia pripravení pomôcť vo vašom okolí."}
           </div>
         </header>
 
@@ -352,28 +427,23 @@ export default function App() {
                   count={`${countA}/3`}
                   selected={selectedZone === "A"}
                   onClick={() => setSelectedZone("A")}
-                  names={[
-                    "Eva Malá",
-                    ...(!dropout ? ["Ivan Petrov"] : []),
-                    ...(assigned ? [assigned.name] : []),
-                    ...(replacement ? [replacement.name] : []),
-                  ]}
+                  names={zoneMembers("A").map((member) => member.name)}
                   empty={needsReplacement}
                   onReplace={() => setScreen("replacement")}
                 />
                 <Zone
                   id="B"
-                  count="2/3"
+                  count={`${zoneCount("B")}/3`}
                   selected={selectedZone === "B"}
                   onClick={() => setSelectedZone("B")}
-                  names={initialZoneB}
+                  names={zoneMembers("B").map((member) => member.name)}
                 />
                 <Zone
                   id="C"
-                  count="1/2"
+                  count={`${zoneCount("C")}/2`}
                   selected={selectedZone === "C"}
                   onClick={() => setSelectedZone("C")}
-                  names={initialZoneC}
+                  names={zoneMembers("C").map((member) => member.name)}
                 />
               </div>
               <span className="map-key">
@@ -394,59 +464,129 @@ export default function App() {
                 <div>
                   <strong>Zóna {selectedZone}</strong>
                   <p>
-                    {selectedZone === "A"
-                      ? "Zdravotná pomoc · Staré Mesto"
-                      : selectedZone === "B"
-                        ? "Evakuácia · Centrum"
-                        : "Zásobovanie · Nábrežie"}
+                    {zoneConfigs[selectedZone].title} · {zoneConfigs[selectedZone].location}
                   </p>
                 </div>
                 <span
-                  className={`occupancy ${selectedZone === "A" && countA === 3 ? "complete" : ""}`}
+                  className={`occupancy ${zoneCount(selectedZone) === zoneCapacity(selectedZone) ? "complete" : ""}`}
                 >
-                  {selectedZone === "A" ? `${countA}/3` : selectedZone === "B" ? "2/3" : "1/2"}
+                  {zoneCount(selectedZone)}/{zoneCapacity(selectedZone)}
                 </span>
               </div>
               <div className="detail-divider" />
               <div className="team-heading">
                 <span>PRIRADENÝ TÍM</span>
                 <span>
-                  {selectedZone === "A" && countA === 3 ? "Plne obsadená" : "Voľné miesto"}
+                  {zoneCount(selectedZone) === zoneCapacity(selectedZone)
+                    ? "Plne obsadená"
+                    : "Voľné miesto"}
                 </span>
               </div>
-              <div className="team-avatars">
-                {(selectedZone === "A"
-                  ? [
-                      "Eva Malá",
-                      ...(!dropout ? ["Ivan Petrov"] : []),
-                      ...(assigned ? [assigned.name] : []),
-                      ...(replacement ? [replacement.name] : []),
-                    ]
-                  : selectedZone === "B"
-                    ? initialZoneB
-                    : initialZoneC
-                ).map((name, i) => (
-                  <div className="team-person" key={name}>
-                    <Avatar name={name} tone={["sage", "sand", "blue"][i]} />
-                    <span>{name.split(" ")[0]}</span>
-                  </div>
-                ))}
-                {selectedZone === "A" && needsReplacement && (
-                  <Button
-                    variant="ghost"
-                    className="empty-person"
-                    onClick={() => setScreen("replacement")}
-                    aria-label="Priradiť náhradu do Zóny A"
-                  >
-                    <span>
-                      <Icon name="plus" />
-                    </span>
-                    Náhrada
-                  </Button>
-                )}
+              <div className="role-list">
+                {(
+                  Object.entries(zoneConfigs[selectedZone].requirements) as [Profession, number][]
+                ).map(([role, required]) => {
+                  const members = zoneMembers(selectedZone).filter(
+                    (member) => member.profession === role,
+                  );
+                  return (
+                    <div className="role-row" key={role}>
+                      <span className="role-icon">
+                        <Icon name={professions[role]} size={15} />
+                      </span>
+                      <div className="role-copy">
+                        <strong>
+                          {role}{" "}
+                          <span>
+                            {members.length}/{required}
+                          </span>
+                        </strong>
+                        <p>
+                          {members.map((member) => member.name.split(" ")[0]).join(", ")}
+                          {members.length < required && (
+                            <>
+                              {members.length > 0 ? " · " : ""}
+                              <em>chýba</em>
+                            </>
+                          )}
+                        </p>
+                      </div>
+                      {selectedZone === "A" && role === "Lekár" && needsReplacement && (
+                        <Button
+                          variant="ghost"
+                          className="role-add"
+                          onClick={() => setScreen("replacement")}
+                          aria-label="Priradiť náhradu do Zóny A"
+                        >
+                          <Icon name="plus" size={15} />
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </>
+        ) : screen === "zoneChoice" && pendingVolunteer ? (
+          <div className="zone-choice-body">
+            <Card className="selected-volunteer">
+              <Avatar name={pendingVolunteer.name} tone={pendingVolunteer.tone} />
+              <div>
+                <strong>{pendingVolunteer.name}</strong>
+                <span>
+                  <Icon name={professions[pendingVolunteer.profession]} size={13} />
+                  {pendingVolunteer.profession}
+                </span>
+              </div>
+              <span className="status-tag">
+                <i /> Voľný
+              </span>
+            </Card>
+            <div className="section-label">
+              <span>DOSTUPNOSŤ V ZÓNACH</span>
+              <span>Vyberte jednu</span>
+            </div>
+            <div className="zone-choice-list">
+              {zoneIds.map((zoneId) => {
+                const availability = zoneAvailability(zoneId, pendingVolunteer.profession);
+                return (
+                  <Card
+                    className={`zone-choice-card ${availability.available ? "" : "zone-choice-card--disabled"}`}
+                    key={zoneId}
+                  >
+                    <div className="zone-choice-heading">
+                      <span className="zone-letter">{zoneId}</span>
+                      <div>
+                        <strong>Zóna {zoneId}</strong>
+                        <p>
+                          {zoneConfigs[zoneId].title} · {zoneConfigs[zoneId].location}
+                        </p>
+                      </div>
+                      <span className="occupancy">
+                        {zoneCount(zoneId)}/{zoneCapacity(zoneId)}
+                      </span>
+                    </div>
+                    <div className="zone-requirements">
+                      {(
+                        Object.entries(zoneConfigs[zoneId].requirements) as [Profession, number][]
+                      ).map(([role, required]) => (
+                        <span key={role}>
+                          {role} {roleCount(zoneId, role)}/{required}
+                        </span>
+                      ))}
+                    </div>
+                    <Button
+                      variant={availability.available ? "primary" : "secondary"}
+                      disabled={!availability.available}
+                      onClick={() => assignToZone(pendingVolunteer, zoneId)}
+                    >
+                      {availability.available ? "Vybrať zónu" : availability.reason}
+                    </Button>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
         ) : (
           <>
             {screen === "replacement" ? (
@@ -454,7 +594,10 @@ export default function App() {
                 <span className="zone-letter">A</span>
                 <div>
                   <strong>
-                    Zóna A <span>2/3</span>
+                    Zóna A{" "}
+                    <span>
+                      {zoneCount("A")}/{zoneCapacity("A")}
+                    </span>
                   </strong>
                   <p>Hľadáme náhradu za Ivana Petrova</p>
                 </div>
@@ -538,7 +681,11 @@ export default function App() {
                       </div>
                       <span className="status-tag">
                         <i />
-                        {isUnavailable(v) ? "Nedostupný" : isAssigned(v) ? "Priradený" : "Voľný"}
+                        {isUnavailable(v)
+                          ? "Nedostupný"
+                          : isAssigned(v)
+                            ? `Priradený · Zóna ${assignedZone(v)}`
+                            : "Voľný"}
                       </span>
                     </div>
                     <div className="volunteer-bottom">
@@ -591,7 +738,7 @@ export default function App() {
             <span>{toast}</span>
           </div>
         )}
-        {screen !== "filter" && (
+        {screen !== "filter" && screen !== "zoneChoice" && (
           <nav className="bottom-nav" aria-label="Hlavná navigácia">
             <Button
               variant="ghost"
