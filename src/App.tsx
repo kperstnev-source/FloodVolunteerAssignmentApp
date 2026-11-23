@@ -18,6 +18,7 @@ const volunteers: Volunteer[] = [
   { id: 6, name: "Lukáš Tóth", profession: "Vodič", distance: 2.4, tone: "sand" },
   { id: 7, name: "Michaela Šimková", profession: "Zdravotník", distance: 3.1, tone: "sage" },
   { id: 8, name: "Tomáš Baláž", profession: "Hasič", distance: 4.2, tone: "lavender" },
+  { id: 9, name: "Ivan Petrov", profession: "Lekár", distance: 1.7, tone: "rose" },
 ];
 const professions: Record<Profession, IconName> = {
   Lekár: "cross",
@@ -63,9 +64,11 @@ export default function App() {
   const [selectedZone, setSelectedZone] = useState("A");
   const [zoom, setZoom] = useState(1);
   const filtered = profession !== null || distance < 5;
-  const free = volunteers.filter(
-    (v) => ![5, 7, 8].includes(v.id) && v.id !== assigned?.id && v.id !== replacement?.id,
+  const listedVolunteers = volunteers.filter(
+    (v) => ![5, 7, 8].includes(v.id) && (v.id !== 9 || dropout),
   );
+  const isAssigned = (v: Volunteer) => v.id === assigned?.id || v.id === replacement?.id;
+  const free = listedVolunteers.filter((v) => !isAssigned(v));
   const visible =
     screen === "replacement"
       ? free
@@ -73,7 +76,9 @@ export default function App() {
           .sort((a, b) =>
             a.name === "Peter Sabo" ? -1 : b.name === "Peter Sabo" ? 1 : a.distance - b.distance,
           )
-      : free.filter((v) => (!profession || v.profession === profession) && v.distance <= distance);
+      : listedVolunteers.filter(
+          (v) => (!profession || v.profession === profession) && v.distance <= distance,
+        );
   const countA = 2 + (assigned ? 1 : 0) - (dropout ? 1 : 0) + (replacement ? 1 : 0);
 
   useEffect(() => {
@@ -96,7 +101,7 @@ export default function App() {
     setScreen("filter");
   };
   const assign = (v: Volunteer) => {
-    if (screen === "replacement") {
+    if (screen === "replacement" || (dropout && !replacement)) {
       setReplacement(v);
       setToast(`Priradenie do Zóny A: ${v.name}`);
     } else {
@@ -160,16 +165,6 @@ export default function App() {
                     ? "Výber náhrady"
                     : "Dobrovoľníci"}
             </Heading>
-            {screen === "list" && (
-              <Button
-                variant="icon"
-                className={filtered ? "filter-active" : ""}
-                onClick={openFilter}
-                aria-label="Vyhľadať a filtrovať dobrovoľníkov"
-              >
-                {filtered && <i className="filter-dot" />}
-              </Button>
-            )}
             {(screen === "list" || screen === "map") && (
               <Button variant="icon" aria-label="Nastavenia – mimo rozsahu prototypu">
                 <Icon name="settings" size={21} />
@@ -538,7 +533,7 @@ export default function App() {
                       </div>
                       <span className="status-tag">
                         <i />
-                        Voľný
+                        {isAssigned(v) ? "Priradený" : "Voľný"}
                       </span>
                     </div>
                     <div className="volunteer-bottom">
@@ -553,9 +548,15 @@ export default function App() {
                       <Button
                         className={`assign-button ${v.id === 6 ? "assign-button--lukas" : ""}`}
                         onClick={() => assign(v)}
-                        disabled={screen !== "replacement" && !!assigned}
+                        disabled={isAssigned(v)}
                       >
-                        Priradiť <Icon name="plus" size={14} />
+                        {isAssigned(v) ? (
+                          "Priradený"
+                        ) : (
+                          <>
+                            Priradiť <Icon name="plus" size={14} />
+                          </>
+                        )}
                       </Button>
                     </div>
                   </Card>
