@@ -68,7 +68,8 @@ export default function App() {
     (v) => ![5, 7, 8].includes(v.id) && (v.id !== 9 || dropout),
   );
   const isAssigned = (v: Volunteer) => v.id === assigned?.id || v.id === replacement?.id;
-  const free = listedVolunteers.filter((v) => !isAssigned(v));
+  const isUnavailable = (v: Volunteer) => v.id === 9 && dropout;
+  const free = listedVolunteers.filter((v) => !isAssigned(v) && !isUnavailable(v));
   const visible =
     screen === "replacement"
       ? free
@@ -101,6 +102,10 @@ export default function App() {
     setScreen("filter");
   };
   const assign = (v: Volunteer) => {
+    if (countA >= 3) {
+      setToast("Zóna A je plne obsadená");
+      return;
+    }
     if (screen === "replacement" || (dropout && !replacement)) {
       setReplacement(v);
       setToast(`Priradenie do Zóny A: ${v.name}`);
@@ -533,7 +538,7 @@ export default function App() {
                       </div>
                       <span className="status-tag">
                         <i />
-                        {isAssigned(v) ? "Priradený" : "Voľný"}
+                        {isUnavailable(v) ? "Nedostupný" : isAssigned(v) ? "Priradený" : "Voľný"}
                       </span>
                     </div>
                     <div className="volunteer-bottom">
@@ -545,19 +550,21 @@ export default function App() {
                       {screen === "replacement" && i === 0 && (
                         <span className="recommended">Odporúčané</span>
                       )}
-                      <Button
-                        className={`assign-button ${v.id === 6 ? "assign-button--lukas" : ""}`}
-                        onClick={() => assign(v)}
-                        disabled={isAssigned(v)}
-                      >
-                        {isAssigned(v) ? (
-                          "Priradený"
-                        ) : (
-                          <>
-                            Priradiť <Icon name="plus" size={14} />
-                          </>
-                        )}
-                      </Button>
+                      {!isUnavailable(v) && (
+                        <Button
+                          className={`assign-button ${v.id === 6 ? "assign-button--lukas" : ""}`}
+                          onClick={() => assign(v)}
+                          disabled={isAssigned(v)}
+                        >
+                          {isAssigned(v) ? (
+                            "Priradený"
+                          ) : (
+                            <>
+                              Priradiť <Icon name="plus" size={14} />
+                            </>
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </Card>
                 ))}
