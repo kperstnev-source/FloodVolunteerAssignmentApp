@@ -982,10 +982,11 @@
   font-style: normal;
 }
 .role-add {
-  width: 28px;
+  width: auto;
   height: 28px;
-  padding: 5px;
+  padding: 5px 8px;
   color: var(--green);
+  font-size: 9px;
 }
 .team-person {
   display: flex;

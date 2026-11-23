@@ -55,6 +55,7 @@ type ZoneMember = Pick<Volunteer, "name" | "profession" | "tone" | "gender"> & {
   id?: number;
 };
 type Dropout = { member: ZoneMember; zoneId: ZoneId };
+type RoleTarget = { zoneId: ZoneId; profession: Profession };
 type Toast = { type: "assigned"; zoneId: ZoneId; volunteerName: string } | { type: "full" } | null;
 const zoneConfigs: Record<
   ZoneId,
@@ -132,6 +133,7 @@ export default function App() {
   const [assignments, setAssignments] = useState<Record<ZoneId, Volunteer[]>>(emptyAssignments());
   const [pendingVolunteer, setPendingVolunteer] = useState<Volunteer | null>(null);
   const [dropout, setDropout] = useState<Dropout | null>(null);
+  const [roleTarget, setRoleTarget] = useState<RoleTarget | null>(null);
   const [dropoutOccurred, setDropoutOccurred] = useState(false);
   const [toast, setToast] = useState<Toast>(null);
   const [selectedZone, setSelectedZone] = useState<ZoneId>("A");
@@ -168,7 +170,7 @@ export default function App() {
   const visible =
     screen === "replacement"
       ? free
-          .filter((v) => v.profession === dropout?.member.profession)
+          .filter((v) => v.profession === roleTarget?.profession)
           .sort((a, b) => a.distance - b.distance)
       : listedVolunteers.filter(
           (v) => (!profession || v.profession === profession) && v.distance <= distance,
@@ -203,6 +205,10 @@ export default function App() {
     dropout &&
     roleCount(dropout.zoneId, dropout.member.profession) <
       (zoneConfigs[dropout.zoneId].requirements[dropout.member.profession] ?? 0);
+  const isDropoutTarget =
+    Boolean(dropout) &&
+    roleTarget?.zoneId === dropout?.zoneId &&
+    roleTarget?.profession === dropout?.member.profession;
   const hasCompletedFirstAssignment = zoneIds.some((zoneId) => assignments[zoneId].length > 0);
 
   useEffect(() => {
@@ -227,13 +233,18 @@ export default function App() {
     setDraftDistance(distance);
     setScreen("filter");
   };
+  const openRoleSelection = (zoneId: ZoneId, profession: Profession) => {
+    setRoleTarget({ zoneId, profession });
+    setSelectedZone(zoneId);
+    setScreen("replacement");
+  };
   const assign = (v: Volunteer) => {
     if (screen === "replacement") {
-      if (!dropout || !zoneAvailability(dropout.zoneId, v.profession).available) {
+      if (!roleTarget || !zoneAvailability(roleTarget.zoneId, v.profession).available) {
         setToast({ type: "full" });
         return;
       }
-      assignToZone(v, dropout.zoneId);
+      assignToZone(v, roleTarget.zoneId);
       return;
     }
     setPendingVolunteer(v);
@@ -246,6 +257,7 @@ export default function App() {
       [zoneId]: [...current[zoneId], v],
     }));
     setPendingVolunteer(null);
+    setRoleTarget(null);
     setSelectedZone(zoneId);
     setToast({ type: "assigned", zoneId, volunteerName: v.name });
     setScreen("map");
@@ -257,6 +269,7 @@ export default function App() {
     setAssignments(emptyAssignments());
     setPendingVolunteer(null);
     setDropout(null);
+    setRoleTarget(null);
     setDropoutOccurred(false);
     setToast(null);
     setSelectedZone("A");
@@ -304,7 +317,9 @@ export default function App() {
                 : screen === "map"
                   ? tx("Mapa", "Map")
                   : screen === "replacement"
-                    ? tx("Výber náhrady", "Choose replacement")
+                    ? isDropoutTarget
+                      ? tx("Výber náhrady", "Choose replacement")
+                      : tx("Výber dobrovoľníka", "Choose volunteer")
                     : screen === "zoneChoice"
                       ? tx("Výber zóny", "Choose zone")
                       : tx("Dobrovoľníci", "Volunteers")}
@@ -340,7 +355,7 @@ export default function App() {
               : screen === "map"
                 ? tx("Aktuálny prehľad tímov v teréne.", "Current overview of teams in the field.")
                 : screen === "replacement"
-                  ? `${tx("Voľní dobrovoľníci pre profesiu", "Free volunteers for role")} ${dropout ? professionLabel(dropout.member.profession) : ""}.`
+                  ? `${tx("Voľní dobrovoľníci pre profesiu", "Free volunteers for role")} ${roleTarget ? professionLabel(roleTarget.profession) : ""}.`
                   : screen === "zoneChoice"
                     ? `${tx("Vyberte vhodnú zónu pre profesiu", "Choose a suitable zone for")} ${pendingVolunteer ? professionLabel(pendingVolunteer.profession) : ""}.`
                     : tx(
@@ -452,7 +467,10 @@ export default function App() {
                       ? `V Zóne ${dropout.zoneId} chýba profesia ${professionLabel(dropout.member.profession)}.`
                       : `Zone ${dropout.zoneId} is missing a ${professionLabel(dropout.member.profession)}.`}
                   </p>
-                  <Button variant="secondary" onClick={() => setScreen("replacement")}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => openRoleSelection(dropout.zoneId, dropout.member.profession)}
+                  >
                     {tx("Priradiť náhradu", "Assign replacement")} <Icon name="chevron" size={15} />
                   </Button>
                 </div>
@@ -531,7 +549,9 @@ export default function App() {
                   onClick={() => setSelectedZone("A")}
                   names={zoneMembers("A").map((member) => member.name)}
                   empty={Boolean(needsReplacement && dropout?.zoneId === "A")}
-                  onReplace={() => setScreen("replacement")}
+                  onReplace={() =>
+                    dropout && openRoleSelection(dropout.zoneId, dropout.member.profession)
+                  }
                 />
                 <Zone
                   id="B"
@@ -542,7 +562,9 @@ export default function App() {
                   onClick={() => setSelectedZone("B")}
                   names={zoneMembers("B").map((member) => member.name)}
                   empty={Boolean(needsReplacement && dropout?.zoneId === "B")}
-                  onReplace={() => setScreen("replacement")}
+                  onReplace={() =>
+                    dropout && openRoleSelection(dropout.zoneId, dropout.member.profession)
+                  }
                 />
                 <Zone
                   id="C"
@@ -553,7 +575,9 @@ export default function App() {
                   onClick={() => setSelectedZone("C")}
                   names={zoneMembers("C").map((member) => member.name)}
                   empty={Boolean(needsReplacement && dropout?.zoneId === "C")}
-                  onReplace={() => setScreen("replacement")}
+                  onReplace={() =>
+                    dropout && openRoleSelection(dropout.zoneId, dropout.member.profession)
+                  }
                 />
               </div>
               <span className="map-key">
@@ -609,6 +633,7 @@ export default function App() {
                   const members = zoneMembers(selectedZone).filter(
                     (member) => member.profession === role,
                   );
+                  const missing = required - members.length;
                   return (
                     <div className="role-row" key={role}>
                       <span className="role-icon">
@@ -619,33 +644,31 @@ export default function App() {
                           {professionLabel(role)}{" "}
                           <span>
                             {members.length}/{required}
+                            {missing > 0 && (
+                              <>
+                                {" · "}
+                                {tx("chýba", "missing")} {missing}
+                              </>
+                            )}
                           </span>
                         </strong>
-                        <p>
-                          {members.map((member) => member.name.split(" ")[0]).join(", ")}
-                          {members.length < required && (
-                            <>
-                              {members.length > 0 ? " · " : ""}
-                              <em>{tx("chýba", "missing")}</em>
-                            </>
-                          )}
-                        </p>
-                      </div>
-                      {dropout?.zoneId === selectedZone &&
-                        dropout.member.profession === role &&
-                        needsReplacement && (
-                          <Button
-                            variant="ghost"
-                            className="role-add"
-                            onClick={() => setScreen("replacement")}
-                            aria-label={tx(
-                              `Priradiť náhradu do Zóny ${selectedZone}`,
-                              `Assign replacement to Zone ${selectedZone}`,
-                            )}
-                          >
-                            <Icon name="plus" size={15} />
-                          </Button>
+                        {members.length > 0 && (
+                          <p>{members.map((member) => member.name.split(" ")[0]).join(", ")}</p>
                         )}
+                      </div>
+                      {missing > 0 && (
+                        <Button
+                          variant="ghost"
+                          className="role-add"
+                          onClick={() => openRoleSelection(selectedZone, role)}
+                          aria-label={tx(
+                            `Priradiť profesiu ${professionLabel(role)} do Zóny ${selectedZone}`,
+                            `Assign ${professionLabel(role)} to Zone ${selectedZone}`,
+                          )}
+                        >
+                          {tx("Priradiť", "Assign")}
+                        </Button>
+                      )}
                     </div>
                   );
                 })}
@@ -720,22 +743,23 @@ export default function App() {
           <>
             {screen === "replacement" ? (
               <div className="replacement-context">
-                <span className="zone-letter">{dropout?.zoneId}</span>
+                <span className="zone-letter">{roleTarget?.zoneId}</span>
                 <div>
                   <strong>
-                    {tx("Zóna", "Zone")} {dropout?.zoneId}{" "}
+                    {tx("Zóna", "Zone")} {roleTarget?.zoneId}{" "}
                     <span>
-                      {dropout ? zoneCount(dropout.zoneId) : 0}/
-                      {dropout ? zoneCapacity(dropout.zoneId) : 0}
+                      {roleTarget ? zoneCount(roleTarget.zoneId) : 0}/
+                      {roleTarget ? zoneCapacity(roleTarget.zoneId) : 0}
                     </span>
                   </strong>
                   <p>
-                    {tx("Hľadáme náhradu za", "Looking for a replacement for")}{" "}
-                    {dropout?.member.name}
+                    {isDropoutTarget
+                      ? `${tx("Hľadáme náhradu za", "Looking for a replacement for")} ${dropout?.member.name}`
+                      : tx("Vyberte voľného dobrovoľníka", "Choose a free volunteer")}
                   </p>
                 </div>
                 <span className="tag">
-                  {dropout ? professionLabel(dropout.member.profession) : ""}
+                  {roleTarget ? professionLabel(roleTarget.profession) : ""}
                 </span>
               </div>
             ) : (
