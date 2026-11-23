@@ -9,17 +9,41 @@ type Volunteer = {
   profession: Profession;
   distance: number;
   tone: string;
+  gender: "m" | "f";
 };
 const volunteers: Volunteer[] = [
-  { id: 1, name: "Martin Kováč", profession: "Lekár", distance: 1.2, tone: "sage" },
-  { id: 2, name: "Ján Novák", profession: "Hasič", distance: 0.8, tone: "sand" },
-  { id: 3, name: "Katarína Horváthová", profession: "Zdravotník", distance: 0.6, tone: "lavender" },
-  { id: 4, name: "Peter Sabo", profession: "Lekár", distance: 1.5, tone: "blue" },
-  { id: 5, name: "Zuzana Vargová", profession: "Hasič", distance: 1.8, tone: "rose" },
-  { id: 6, name: "Lukáš Tóth", profession: "Vodič", distance: 2.4, tone: "sand" },
-  { id: 7, name: "Michaela Šimková", profession: "Vodič", distance: 3.1, tone: "sage" },
-  { id: 8, name: "Tomáš Baláž", profession: "Vodič", distance: 4.2, tone: "lavender" },
-  { id: 9, name: "Ivan Petrov", profession: "Lekár", distance: 1.7, tone: "rose" },
+  { id: 1, name: "Martin Kováč", profession: "Lekár", distance: 1.2, tone: "sage", gender: "m" },
+  { id: 2, name: "Ján Novák", profession: "Hasič", distance: 0.8, tone: "sand", gender: "m" },
+  {
+    id: 3,
+    name: "Katarína Horváthová",
+    profession: "Zdravotník",
+    distance: 0.6,
+    tone: "lavender",
+    gender: "f",
+  },
+  { id: 4, name: "Peter Sabo", profession: "Lekár", distance: 1.5, tone: "blue", gender: "m" },
+  { id: 6, name: "Lukáš Tóth", profession: "Vodič", distance: 1.4, tone: "sand", gender: "m" },
+  {
+    id: 10,
+    name: "Andrej Polák",
+    profession: "Lekár",
+    distance: 1.9,
+    tone: "lavender",
+    gender: "m",
+  },
+  { id: 11, name: "Lucia Benková", profession: "Lekár", distance: 3.5, tone: "rose", gender: "f" },
+  { id: 12, name: "Marek Urban", profession: "Hasič", distance: 1.3, tone: "sage", gender: "m" },
+  { id: 13, name: "Silvia Králová", profession: "Hasič", distance: 1.9, tone: "blue", gender: "f" },
+  {
+    id: 14,
+    name: "Veronika Hudecová",
+    profession: "Zdravotník",
+    distance: 1.7,
+    tone: "rose",
+    gender: "f",
+  },
+  { id: 15, name: "Roman Bartoš", profession: "Vodič", distance: 1.8, tone: "sage", gender: "m" },
 ];
 const professions: Record<Profession, IconName> = {
   Lekár: "cross",
@@ -27,44 +51,55 @@ const professions: Record<Profession, IconName> = {
   Zdravotník: "heart",
   Vodič: "car",
 };
-type ZoneMember = Pick<Volunteer, "name" | "profession" | "tone">;
+type ZoneMember = Pick<Volunteer, "name" | "profession" | "tone" | "gender"> & {
+  id?: number;
+};
+type Dropout = { member: ZoneMember; zoneId: ZoneId };
+type Toast = { type: "assigned"; zoneId: ZoneId; volunteerName: string } | { type: "full" } | null;
 const zoneConfigs: Record<
   ZoneId,
   {
-    title: string;
-    location: string;
+    titleSk: string;
+    titleEn: string;
+    locationSk: string;
+    locationEn: string;
     requirements: Partial<Record<Profession, number>>;
     initialMembers: ZoneMember[];
   }
 > = {
   A: {
-    title: "Zdravotná pomoc",
-    location: "Staré Mesto",
+    titleSk: "Zdravotná pomoc",
+    titleEn: "Medical assistance",
+    locationSk: "Staré Mesto",
+    locationEn: "Old Town",
     requirements: { Lekár: 2, Zdravotník: 1 },
     initialMembers: [
-      { name: "Eva Malá", profession: "Zdravotník", tone: "sage" },
-      { name: "Ivan Petrov", profession: "Lekár", tone: "sand" },
+      { name: "Eva Malá", profession: "Zdravotník", tone: "sage", gender: "f" },
+      { name: "Ivan Petrov", profession: "Lekár", tone: "sand", gender: "m" },
     ],
   },
   B: {
-    title: "Evakuácia",
-    location: "Centrum",
+    titleSk: "Evakuácia",
+    titleEn: "Evacuation",
+    locationSk: "Centrum",
+    locationEn: "City centre",
     requirements: { Hasič: 2, Vodič: 1 },
     initialMembers: [
-      { name: "Zuzana Vargová", profession: "Hasič", tone: "rose" },
-      { name: "Michaela Šimková", profession: "Vodič", tone: "sage" },
+      { name: "Zuzana Vargová", profession: "Hasič", tone: "rose", gender: "f" },
+      { name: "Michaela Šimková", profession: "Vodič", tone: "sage", gender: "f" },
     ],
   },
   C: {
-    title: "Zásobovanie",
-    location: "Nábrežie",
+    titleSk: "Zásobovanie",
+    titleEn: "Supplies",
+    locationSk: "Nábrežie",
+    locationEn: "Riverfront",
     requirements: { Vodič: 1, Zdravotník: 1 },
-    initialMembers: [{ name: "Tomáš Baláž", profession: "Vodič", tone: "lavender" }],
+    initialMembers: [{ name: "Tomáš Baláž", profession: "Vodič", tone: "lavender", gender: "m" }],
   },
 };
 const zoneIds: ZoneId[] = ["A", "B", "C"];
 const emptyAssignments = (): Record<ZoneId, Volunteer[]> => ({ A: [], B: [], C: [] });
-const km = (n: number) => `${n.toLocaleString("sk-SK")} km`;
 const initials = (name: string) =>
   name
     .split(" ")
@@ -96,35 +131,55 @@ export default function App() {
   const [draftDistance, setDraftDistance] = useState(5);
   const [assignments, setAssignments] = useState<Record<ZoneId, Volunteer[]>>(emptyAssignments());
   const [pendingVolunteer, setPendingVolunteer] = useState<Volunteer | null>(null);
-  const [dropout, setDropout] = useState(false);
+  const [dropout, setDropout] = useState<Dropout | null>(null);
   const [dropoutOccurred, setDropoutOccurred] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<Toast>(null);
   const [selectedZone, setSelectedZone] = useState<ZoneId>("A");
   const [zoom, setZoom] = useState(1);
+  const [language, setLanguage] = useState<"sk" | "en">("sk");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const tx = (sk: string, en: string) => (language === "sk" ? sk : en);
+  const professionLabel = (value: Profession) =>
+    language === "sk"
+      ? value
+      : (
+          {
+            Lekár: "Doctor",
+            Hasič: "Firefighter",
+            Zdravotník: "Paramedic",
+            Vodič: "Driver",
+          } as const
+        )[value];
+  const zoneTitle = (zoneId: ZoneId) =>
+    language === "sk" ? zoneConfigs[zoneId].titleSk : zoneConfigs[zoneId].titleEn;
+  const zoneLocation = (zoneId: ZoneId) =>
+    language === "sk" ? zoneConfigs[zoneId].locationSk : zoneConfigs[zoneId].locationEn;
+  const distanceLabel = (value: number) =>
+    `${value.toLocaleString(language === "sk" ? "sk-SK" : "en-US")} km`;
   const filtered = profession !== null || distance < 5;
-  const listedVolunteers = volunteers.filter(
-    (v) => ![5, 7, 8].includes(v.id) && (v.id !== 9 || dropout),
-  );
+  const listedVolunteers = volunteers;
   const assignedZone = (v: Volunteer) =>
-    zoneIds.find((zoneId) => assignments[zoneId].some((member) => member.id === v.id));
+    zoneIds.find((zoneId) =>
+      assignments[zoneId].some((member) => member.id === v.id && dropout?.member.id !== member.id),
+    );
   const isAssigned = (v: Volunteer) => Boolean(assignedZone(v));
-  const isUnavailable = (v: Volunteer) => v.id === 9 && dropout;
+  const isUnavailable = (v: Volunteer) => dropout?.member.id === v.id;
   const free = listedVolunteers.filter((v) => !isAssigned(v) && !isUnavailable(v));
   const visible =
     screen === "replacement"
       ? free
-          .filter((v) => v.profession === "Lekár" && v.distance <= 2)
-          .sort((a, b) =>
-            a.name === "Peter Sabo" ? -1 : b.name === "Peter Sabo" ? 1 : a.distance - b.distance,
-          )
+          .filter((v) => v.profession === dropout?.member.profession)
+          .sort((a, b) => a.distance - b.distance)
       : listedVolunteers.filter(
           (v) => (!profession || v.profession === profession) && v.distance <= distance,
         );
   const zoneMembers = (zoneId: ZoneId): ZoneMember[] => [
     ...zoneConfigs[zoneId].initialMembers.filter(
-      (member) => !(zoneId === "A" && member.name === "Ivan Petrov" && dropout),
+      (member) => !(dropout?.zoneId === zoneId && dropout.member.name === member.name),
     ),
-    ...assignments[zoneId],
+    ...assignments[zoneId].filter(
+      (member) => !(dropout?.zoneId === zoneId && dropout.member.id === member.id),
+    ),
   ];
   const zoneCapacity = (zoneId: ZoneId) =>
     Object.values(zoneConfigs[zoneId].requirements).reduce((sum, count) => sum + count, 0);
@@ -133,29 +188,38 @@ export default function App() {
     zoneMembers(zoneId).filter((member) => member.profession === profession).length;
   const zoneAvailability = (zoneId: ZoneId, profession: Profession) => {
     if (zoneCount(zoneId) >= zoneCapacity(zoneId)) {
-      return { available: false, reason: "Plne obsadená" };
+      return { available: false, reason: tx("Plne obsadená", "Fully occupied") };
     }
     const required = zoneConfigs[zoneId].requirements[profession] ?? 0;
     if (required === 0 || roleCount(zoneId, profession) >= required) {
-      return { available: false, reason: `Nepotrebuje ${profession}` };
+      return {
+        available: false,
+        reason: `${tx("Nepotrebuje", "Does not need")} ${professionLabel(profession)}`,
+      };
     }
-    return { available: true, reason: "Voľné miesto" };
+    return { available: true, reason: tx("Voľné miesto", "Open position") };
   };
-  const countA = zoneCount("A");
-  const needsReplacement = dropout && roleCount("A", "Lekár") < 2;
+  const needsReplacement =
+    dropout &&
+    roleCount(dropout.zoneId, dropout.member.profession) <
+      (zoneConfigs[dropout.zoneId].requirements[dropout.member.profession] ?? 0);
+  const hasCompletedFirstAssignment = zoneIds.some((zoneId) => assignments[zoneId].length > 0);
 
   useEffect(() => {
-    if (countA !== 3 || dropoutOccurred) return;
+    if (!hasCompletedFirstAssignment || dropoutOccurred) return;
     const timer = setTimeout(() => {
-      setDropout(true);
+      const candidates = zoneIds.flatMap((zoneId) =>
+        zoneMembers(zoneId).map((member) => ({ member, zoneId })),
+      );
+      setDropout(candidates[Math.floor(Math.random() * candidates.length)]);
       setDropoutOccurred(true);
-      setToast("");
+      setToast(null);
     }, 5000);
     return () => clearTimeout(timer);
-  }, [countA, dropoutOccurred]);
+  }, [hasCompletedFirstAssignment, dropoutOccurred]);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 3500);
+    const timer = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(timer);
   }, [toast]);
   const openFilter = () => {
@@ -165,11 +229,11 @@ export default function App() {
   };
   const assign = (v: Volunteer) => {
     if (screen === "replacement") {
-      if (!zoneAvailability("A", v.profession).available) {
-        setToast("Zóna A je plne obsadená");
+      if (!dropout || !zoneAvailability(dropout.zoneId, v.profession).available) {
+        setToast({ type: "full" });
         return;
       }
-      assignToZone(v, "A");
+      assignToZone(v, dropout.zoneId);
       return;
     }
     setPendingVolunteer(v);
@@ -183,7 +247,7 @@ export default function App() {
     }));
     setPendingVolunteer(null);
     setSelectedZone(zoneId);
-    setToast(`Priradenie do Zóny ${zoneId}: ${v.name}`);
+    setToast({ type: "assigned", zoneId, volunteerName: v.name });
     setScreen("map");
   };
   const reset = () => {
@@ -192,10 +256,12 @@ export default function App() {
     setDistance(5);
     setAssignments(emptyAssignments());
     setPendingVolunteer(null);
-    setDropout(false);
+    setDropout(null);
     setDropoutOccurred(false);
-    setToast("");
+    setToast(null);
     setSelectedZone("A");
+    setLanguage("sk");
+    setSettingsOpen(false);
   };
 
   return (
@@ -208,15 +274,15 @@ export default function App() {
           spolu<span className="brand-period">.</span>
         </span>
         <span className="stage-divider" />
-        <span className="stage-caption">Pomoc má svoje miesto.</span>
+        <span className="stage-caption">{tx("Pomoc má svoje miesto.", "Help has its place.")}</span>
       </div>
       <main className="mobile-app">
         <div className="incident-bar">
           <span>
-            <Icon name="wave" size={15} /> Povodeň · Bratislava
+            <Icon name="wave" size={15} /> {tx("Povodeň", "Flood")} · Bratislava
           </span>
           <span className="live">
-            <i /> Naživo
+            <i /> {tx("Naživo", "Live")}
           </span>
         </div>
         <header className="app-header">
@@ -224,7 +290,7 @@ export default function App() {
             {(screen === "filter" || screen === "replacement" || screen === "zoneChoice") && (
               <Button
                 variant="icon"
-                aria-label="Späť"
+                aria-label={tx("Späť", "Back")}
                 onClick={() =>
                   setScreen(screen === "filter" || screen === "zoneChoice" ? "list" : "map")
                 }
@@ -234,15 +300,24 @@ export default function App() {
             )}
             <Heading>
               {screen === "filter"
-                ? "Filter"
+                ? tx("Filter", "Filter")
                 : screen === "map"
-                  ? "Mapa"
+                  ? tx("Mapa", "Map")
                   : screen === "replacement"
-                    ? "Výber náhrady"
+                    ? tx("Výber náhrady", "Choose replacement")
                     : screen === "zoneChoice"
-                      ? "Výber zóny"
-                      : "Dobrovoľníci"}
+                      ? tx("Výber zóny", "Choose zone")
+                      : tx("Dobrovoľníci", "Volunteers")}
             </Heading>
+            {(screen === "list" || screen === "map") && (
+              <Button
+                variant="icon"
+                aria-label={tx("Nastavenia", "Settings")}
+                onClick={() => setSettingsOpen(true)}
+              >
+                <Icon name="settings" size={21} />
+              </Button>
+            )}
             {screen === "filter" && (
               <Button
                 variant="ghost"
@@ -252,20 +327,26 @@ export default function App() {
                   setDraftDistance(5);
                 }}
               >
-                Zrušiť filtre
+                {tx("Zrušiť filtre", "Reset filters")}
               </Button>
             )}
           </div>
           <div className="header-description">
             {screen === "filter"
-              ? "Nájdite správnych ľudí na správnom mieste."
+              ? tx(
+                  "Nájdite správnych ľudí na správnom mieste.",
+                  "Find the right people for the right place.",
+                )
               : screen === "map"
-                ? "Aktuálny prehľad tímov v teréne."
+                ? tx("Aktuálny prehľad tímov v teréne.", "Current overview of teams in the field.")
                 : screen === "replacement"
-                  ? "Voľní lekári do 2 km od Zóny A."
+                  ? `${tx("Voľní dobrovoľníci pre profesiu", "Free volunteers for role")} ${dropout ? professionLabel(dropout.member.profession) : ""}.`
                   : screen === "zoneChoice"
-                    ? `Vyberte vhodnú zónu pre profesiu ${pendingVolunteer?.profession ?? ""}.`
-                    : "Ľudia pripravení pomôcť vo vašom okolí."}
+                    ? `${tx("Vyberte vhodnú zónu pre profesiu", "Choose a suitable zone for")} ${pendingVolunteer ? professionLabel(pendingVolunteer.profession) : ""}.`
+                    : tx(
+                        "Ľudia pripravení pomôcť vo vašom okolí.",
+                        "People ready to help near you.",
+                      )}
           </div>
         </header>
 
@@ -273,7 +354,8 @@ export default function App() {
           <>
             <div className="filter-body">
               <div className="field-label">
-                Profesia <span>Vyberte jednu možnosť</span>
+                {tx("Profesia", "Profession")}{" "}
+                <span>{tx("Vyberte jednu možnosť", "Choose one option")}</span>
               </div>
               <div className="profession-grid">
                 {(Object.keys(professions) as Profession[]).map((p) => (
@@ -285,17 +367,24 @@ export default function App() {
                     aria-pressed={draftProfession === p}
                   >
                     <Icon name={professions[p]} />
-                    {p}
+                    {professionLabel(p)}
                     {draftProfession === p && <Icon name="check" size={16} />}
                   </Button>
                 ))}
               </div>
               <div className="distance-heading">
-                <span className="field-label">Maximálna vzdialenosť</span>
-                <span className="distance-value">do {km(draftDistance)}</span>
+                <span className="field-label">
+                  {tx("Maximálna vzdialenosť", "Maximum distance")}
+                </span>
+                <span className="distance-value">
+                  {tx("do", "up to")} {distanceLabel(draftDistance)}
+                </span>
               </div>
               <Range
-                aria-label="Maximálna vzdialenosť v kilometroch"
+                aria-label={tx(
+                  "Maximálna vzdialenosť v kilometroch",
+                  "Maximum distance in kilometres",
+                )}
                 min={1}
                 max={5}
                 step={1}
@@ -322,9 +411,14 @@ export default function App() {
                           v.distance <= draftDistance,
                       ).length
                     }{" "}
-                    dostupní dobrovoľníci
+                    {tx("dostupní dobrovoľníci", "available volunteers")}
                   </strong>
-                  <p>Zobrazíme iba voľných dobrovoľníkov, ktorí spĺňajú vaše kritériá.</p>
+                  <p>
+                    {tx(
+                      "Zobrazíme iba voľných dobrovoľníkov, ktorí spĺňajú vaše kritériá.",
+                      "Only free volunteers matching your criteria will be shown.",
+                    )}
+                  </p>
                 </div>
               </Card>
             </div>
@@ -336,22 +430,30 @@ export default function App() {
                   setScreen("list");
                 }}
               >
-                Použiť <Icon name="check" size={18} />
+                {tx("Použiť", "Apply")} <Icon name="check" size={18} />
               </Button>
             </div>
           </>
         ) : screen === "map" ? (
           <>
-            {needsReplacement && (
+            {needsReplacement && dropout && (
               <div className="dropout-banner" role="alert">
                 <span className="alert-icon">
                   <Icon name="bell" />
                 </span>
                 <div>
-                  <strong>Ivan Petrov sa odhlásil</strong>
-                  <p>V Zóne A chýba jeden dobrovoľník.</p>
+                  <strong>
+                    {language === "sk"
+                      ? `${dropout.member.name} sa odhlásil${dropout.member.gender === "f" ? "a" : ""}`
+                      : `${dropout.member.name} signed out`}
+                  </strong>
+                  <p>
+                    {language === "sk"
+                      ? `V Zóne ${dropout.zoneId} chýba profesia ${professionLabel(dropout.member.profession)}.`
+                      : `Zone ${dropout.zoneId} is missing a ${professionLabel(dropout.member.profession)}.`}
+                  </p>
                   <Button variant="secondary" onClick={() => setScreen("replacement")}>
-                    Priradiť náhradu <Icon name="chevron" size={15} />
+                    {tx("Priradiť náhradu", "Assign replacement")} <Icon name="chevron" size={15} />
                   </Button>
                 </div>
               </div>
@@ -362,7 +464,10 @@ export default function App() {
                   className="street-map"
                   viewBox="0 0 390 450"
                   preserveAspectRatio="xMidYMid slice"
-                  aria-label="Schematická mapa zón v Bratislave"
+                  aria-label={tx(
+                    "Schematická mapa zón v Bratislave",
+                    "Schematic map of zones in Bratislava",
+                  )}
                   role="img"
                 >
                   <rect width="390" height="450" fill="#f0f1ec" />
@@ -419,36 +524,54 @@ export default function App() {
                 </svg>
                 <Zone
                   id="A"
-                  count={`${countA}/3`}
+                  count={`${zoneCount("A")}/3`}
+                  label={tx("Zóna", "Zone")}
+                  replaceLabel={tx("Priradiť náhradu", "Assign replacement")}
                   selected={selectedZone === "A"}
                   onClick={() => setSelectedZone("A")}
                   names={zoneMembers("A").map((member) => member.name)}
-                  empty={needsReplacement}
+                  empty={Boolean(needsReplacement && dropout?.zoneId === "A")}
                   onReplace={() => setScreen("replacement")}
                 />
                 <Zone
                   id="B"
                   count={`${zoneCount("B")}/3`}
+                  label={tx("Zóna", "Zone")}
+                  replaceLabel={tx("Priradiť náhradu", "Assign replacement")}
                   selected={selectedZone === "B"}
                   onClick={() => setSelectedZone("B")}
                   names={zoneMembers("B").map((member) => member.name)}
+                  empty={Boolean(needsReplacement && dropout?.zoneId === "B")}
+                  onReplace={() => setScreen("replacement")}
                 />
                 <Zone
                   id="C"
                   count={`${zoneCount("C")}/2`}
+                  label={tx("Zóna", "Zone")}
+                  replaceLabel={tx("Priradiť náhradu", "Assign replacement")}
                   selected={selectedZone === "C"}
                   onClick={() => setSelectedZone("C")}
                   names={zoneMembers("C").map((member) => member.name)}
+                  empty={Boolean(needsReplacement && dropout?.zoneId === "C")}
+                  onReplace={() => setScreen("replacement")}
                 />
               </div>
               <span className="map-key">
-                <i /> Operačné zóny
+                <i /> {tx("Operačné zóny", "Operational zones")}
               </span>
               <div className="map-controls">
-                <Button variant="icon" aria-label="Priblížiť mapu" onClick={() => setZoom(2)}>
+                <Button
+                  variant="icon"
+                  aria-label={tx("Priblížiť mapu", "Zoom in")}
+                  onClick={() => setZoom(2)}
+                >
                   <Icon name="plus" size={18} />
                 </Button>
-                <Button variant="icon" aria-label="Vycentrovať mapu" onClick={() => setZoom(1)}>
+                <Button
+                  variant="icon"
+                  aria-label={tx("Vycentrovať mapu", "Centre map")}
+                  onClick={() => setZoom(1)}
+                >
                   <Icon name="locate" size={18} />
                 </Button>
               </div>
@@ -457,9 +580,11 @@ export default function App() {
               <div className="zone-detail-heading">
                 <span className="zone-letter">{selectedZone}</span>
                 <div>
-                  <strong>Zóna {selectedZone}</strong>
+                  <strong>
+                    {tx("Zóna", "Zone")} {selectedZone}
+                  </strong>
                   <p>
-                    {zoneConfigs[selectedZone].title} · {zoneConfigs[selectedZone].location}
+                    {zoneTitle(selectedZone)} · {zoneLocation(selectedZone)}
                   </p>
                 </div>
                 <span
@@ -470,11 +595,11 @@ export default function App() {
               </div>
               <div className="detail-divider" />
               <div className="team-heading">
-                <span>PRIRADENÝ TÍM</span>
+                <span>{tx("PRIRADENÝ TÍM", "ASSIGNED TEAM")}</span>
                 <span>
                   {zoneCount(selectedZone) === zoneCapacity(selectedZone)
-                    ? "Plne obsadená"
-                    : "Voľné miesto"}
+                    ? tx("Plne obsadená", "Fully occupied")
+                    : tx("Voľné miesto", "Open position")}
                 </span>
               </div>
               <div className="role-list">
@@ -491,7 +616,7 @@ export default function App() {
                       </span>
                       <div className="role-copy">
                         <strong>
-                          {role}{" "}
+                          {professionLabel(role)}{" "}
                           <span>
                             {members.length}/{required}
                           </span>
@@ -501,21 +626,26 @@ export default function App() {
                           {members.length < required && (
                             <>
                               {members.length > 0 ? " · " : ""}
-                              <em>chýba</em>
+                              <em>{tx("chýba", "missing")}</em>
                             </>
                           )}
                         </p>
                       </div>
-                      {selectedZone === "A" && role === "Lekár" && needsReplacement && (
-                        <Button
-                          variant="ghost"
-                          className="role-add"
-                          onClick={() => setScreen("replacement")}
-                          aria-label="Priradiť náhradu do Zóny A"
-                        >
-                          <Icon name="plus" size={15} />
-                        </Button>
-                      )}
+                      {dropout?.zoneId === selectedZone &&
+                        dropout.member.profession === role &&
+                        needsReplacement && (
+                          <Button
+                            variant="ghost"
+                            className="role-add"
+                            onClick={() => setScreen("replacement")}
+                            aria-label={tx(
+                              `Priradiť náhradu do Zóny ${selectedZone}`,
+                              `Assign replacement to Zone ${selectedZone}`,
+                            )}
+                          >
+                            <Icon name="plus" size={15} />
+                          </Button>
+                        )}
                     </div>
                   );
                 })}
@@ -534,12 +664,12 @@ export default function App() {
                 </span>
               </div>
               <span className="status-tag">
-                <i /> Voľný
+                <i /> {tx("Voľný", "Free")}
               </span>
             </Card>
             <div className="section-label">
-              <span>DOSTUPNOSŤ V ZÓNACH</span>
-              <span>Vyberte jednu</span>
+              <span>{tx("DOSTUPNOSŤ V ZÓNACH", "ZONE AVAILABILITY")}</span>
+              <span>{tx("Vyberte jednu", "Choose one")}</span>
             </div>
             <div className="zone-choice-list">
               {zoneIds.map((zoneId) => {
@@ -552,9 +682,11 @@ export default function App() {
                     <div className="zone-choice-heading">
                       <span className="zone-letter">{zoneId}</span>
                       <div>
-                        <strong>Zóna {zoneId}</strong>
+                        <strong>
+                          {tx("Zóna", "Zone")} {zoneId}
+                        </strong>
                         <p>
-                          {zoneConfigs[zoneId].title} · {zoneConfigs[zoneId].location}
+                          {zoneTitle(zoneId)} · {zoneLocation(zoneId)}
                         </p>
                       </div>
                       <span className="occupancy">
@@ -566,7 +698,7 @@ export default function App() {
                         Object.entries(zoneConfigs[zoneId].requirements) as [Profession, number][]
                       ).map(([role, required]) => (
                         <span key={role}>
-                          {role} {roleCount(zoneId, role)}/{required}
+                          {professionLabel(role)} {roleCount(zoneId, role)}/{required}
                         </span>
                       ))}
                     </div>
@@ -575,7 +707,9 @@ export default function App() {
                       disabled={!availability.available}
                       onClick={() => assignToZone(pendingVolunteer, zoneId)}
                     >
-                      {availability.available ? "Vybrať zónu" : availability.reason}
+                      {availability.available
+                        ? tx("Vybrať zónu", "Choose zone")
+                        : availability.reason}
                     </Button>
                   </Card>
                 );
@@ -586,17 +720,23 @@ export default function App() {
           <>
             {screen === "replacement" ? (
               <div className="replacement-context">
-                <span className="zone-letter">A</span>
+                <span className="zone-letter">{dropout?.zoneId}</span>
                 <div>
                   <strong>
-                    Zóna A{" "}
+                    {tx("Zóna", "Zone")} {dropout?.zoneId}{" "}
                     <span>
-                      {zoneCount("A")}/{zoneCapacity("A")}
+                      {dropout ? zoneCount(dropout.zoneId) : 0}/
+                      {dropout ? zoneCapacity(dropout.zoneId) : 0}
                     </span>
                   </strong>
-                  <p>Hľadáme náhradu za Ivana Petrova</p>
+                  <p>
+                    {tx("Hľadáme náhradu za", "Looking for a replacement for")}{" "}
+                    {dropout?.member.name}
+                  </p>
                 </div>
-                <span className="tag">Lekár</span>
+                <span className="tag">
+                  {dropout ? professionLabel(dropout.member.profession) : ""}
+                </span>
               </div>
             ) : (
               <div className="list-toolbar">
@@ -608,7 +748,7 @@ export default function App() {
                     setDistance(5);
                   }}
                 >
-                  Všetci <span>{free.length}</span>
+                  {tx("Všetci", "All")} <span>{free.length}</span>
                 </Button>
                 <Button
                   variant="secondary"
@@ -618,13 +758,13 @@ export default function App() {
                     setProfession(null);
                   }}
                 >
-                  <Icon name="pin" size={14} /> Do 2 km
+                  <Icon name="pin" size={14} /> {tx("Do 2 km", "Within 2 km")}
                 </Button>
                 <Button
                   variant="icon"
                   className="toolbar-sliders"
                   onClick={openFilter}
-                  aria-label="Otvoriť filter"
+                  aria-label={tx("Otvoriť filter", "Open filter")}
                 >
                   <Icon name="sliders" size={18} />
                 </Button>
@@ -633,7 +773,10 @@ export default function App() {
             {filtered && screen === "list" && (
               <div className="active-filters">
                 <span>
-                  {profession || "Všetky profesie"} · do {km(distance)}
+                  {profession
+                    ? professionLabel(profession)
+                    : tx("Všetky profesie", "All professions")}{" "}
+                  · {tx("do", "up to")} {distanceLabel(distance)}
                 </span>
                 <Button
                   variant="ghost"
@@ -641,7 +784,7 @@ export default function App() {
                     setProfession(null);
                     setDistance(5);
                   }}
-                  aria-label="Zrušiť filtre"
+                  aria-label={tx("Zrušiť filtre", "Clear filters")}
                 >
                   <Icon name="close" size={14} />
                 </Button>
@@ -650,11 +793,21 @@ export default function App() {
             <div className="list-section">
               <div className="section-label">
                 <span>
-                  {screen === "replacement" ? "VHODNÍ DOBROVOĽNÍCI" : "DOSTUPNÍ DOBROVOĽNÍCI"}
+                  {screen === "replacement"
+                    ? tx("VHODNÍ DOBROVOĽNÍCI", "SUITABLE VOLUNTEERS")
+                    : tx("DOSTUPNÍ DOBROVOĽNÍCI", "AVAILABLE VOLUNTEERS")}
                 </span>
                 <span>
                   {visible.length}{" "}
-                  {visible.length === 1 ? "osoba" : visible.length < 5 ? "osoby" : "osôb"}
+                  {language === "sk"
+                    ? visible.length === 1
+                      ? "osoba"
+                      : visible.length < 5
+                        ? "osoby"
+                        : "osôb"
+                    : visible.length === 1
+                      ? "person"
+                      : "people"}
                 </span>
               </div>
               <div className="volunteer-list">
@@ -671,26 +824,26 @@ export default function App() {
                         </strong>
                         <span>
                           <Icon name={professions[v.profession]} size={13} />
-                          {v.profession}
+                          {professionLabel(v.profession)}
                         </span>
                       </div>
                       <span className="status-tag">
                         <i />
                         {isUnavailable(v)
-                          ? "Nedostupný"
+                          ? tx("Nedostupný", "Unavailable")
                           : isAssigned(v)
-                            ? `Priradený · Zóna ${assignedZone(v)}`
-                            : "Voľný"}
+                            ? `${tx("Priradený", "Assigned")} · ${tx("Zóna", "Zone")} ${assignedZone(v)}`
+                            : tx("Voľný", "Free")}
                       </span>
                     </div>
                     <div className="volunteer-bottom">
                       <span className="distance">
                         <Icon name="pin" size={14} />
-                        {km(v.distance)}
-                        <span className="distance-note">od vás</span>
+                        {distanceLabel(v.distance)}
+                        <span className="distance-note">{tx("od vás", "from you")}</span>
                       </span>
                       {screen === "replacement" && i === 0 && (
-                        <span className="recommended">Odporúčané</span>
+                        <span className="recommended">{tx("Odporúčané", "Recommended")}</span>
                       )}
                       {!isUnavailable(v) && (
                         <Button
@@ -699,10 +852,10 @@ export default function App() {
                           disabled={isAssigned(v)}
                         >
                           {isAssigned(v) ? (
-                            "Priradený"
+                            tx("Priradený", "Assigned")
                           ) : (
                             <>
-                              Priradiť <Icon name="plus" size={14} />
+                              {tx("Priradiť", "Assign")} <Icon name="plus" size={14} />
                             </>
                           )}
                         </Button>
@@ -714,15 +867,21 @@ export default function App() {
               {visible.length === 0 && (
                 <Card className="empty-state">
                   <Icon name="search" size={28} />
-                  <strong>Nenašli sa žiadni dobrovoľníci</strong>
-                  <p>Skúste zväčšiť vzdialenosť alebo zmeniť profesiu.</p>
+                  <strong>{tx("Nenašli sa žiadni dobrovoľníci", "No volunteers found")}</strong>
+                  <p>
+                    {tx(
+                      "Skúste zväčšiť vzdialenosť alebo zmeniť profesiu.",
+                      "Try increasing the distance or changing the profession.",
+                    )}
+                  </p>
                   <Button variant="secondary" onClick={openFilter}>
-                    Upraviť filter
+                    {tx("Upraviť filter", "Edit filter")}
                   </Button>
                 </Card>
               )}
               <div className="list-end">
-                <span className="live-dot" /> Údaje sa priebežne aktualizujú
+                <span className="live-dot" />{" "}
+                {tx("Údaje sa priebežne aktualizujú", "Data updates continuously")}
               </div>
             </div>
           </>
@@ -730,18 +889,67 @@ export default function App() {
         {toast && (
           <div className="toast" role="status">
             <Icon name="check" size={18} />
-            <span>{toast}</span>
+            <span>
+              {toast.type === "full"
+                ? tx("Zóna je plne obsadená", "The zone is fully occupied")
+                : language === "sk"
+                  ? `Priradenie do Zóny ${toast.zoneId}: ${toast.volunteerName}`
+                  : `Assigned to Zone ${toast.zoneId}: ${toast.volunteerName}`}
+            </span>
+          </div>
+        )}
+        {settingsOpen && (
+          <div
+            className="settings-overlay"
+            role="presentation"
+            onClick={() => setSettingsOpen(false)}
+          >
+            <Card
+              className="settings-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label={tx("Nastavenia", "Settings")}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="settings-heading">
+                <div>
+                  <strong>{tx("Nastavenia", "Settings")}</strong>
+                  <p>{tx("Jazyk rozhrania", "Interface language")}</p>
+                </div>
+                <Button
+                  variant="icon"
+                  aria-label={tx("Zavrieť nastavenia", "Close settings")}
+                  onClick={() => setSettingsOpen(false)}
+                >
+                  <Icon name="close" size={18} />
+                </Button>
+              </div>
+              <div className="language-switch" aria-label={tx("Jazyk", "Language")}>
+                <Button
+                  variant={language === "sk" ? "primary" : "secondary"}
+                  onClick={() => setLanguage("sk")}
+                >
+                  Slovenčina
+                </Button>
+                <Button
+                  variant={language === "en" ? "primary" : "secondary"}
+                  onClick={() => setLanguage("en")}
+                >
+                  English
+                </Button>
+              </div>
+            </Card>
           </div>
         )}
         {screen !== "filter" && screen !== "zoneChoice" && (
-          <nav className="bottom-nav" aria-label="Hlavná navigácia">
+          <nav className="bottom-nav" aria-label={tx("Hlavná navigácia", "Main navigation")}>
             <Button
               variant="ghost"
               className={screen === "list" ? "nav-active" : ""}
               onClick={() => setScreen("list")}
             >
               <Icon name="users" size={22} />
-              <span>Dobrovoľníci</span>
+              <span>{tx("Dobrovoľníci", "Volunteers")}</span>
             </Button>
             <Button
               variant="ghost"
@@ -752,15 +960,15 @@ export default function App() {
                 <Icon name="map" size={22} />
                 {needsReplacement && <i />}
               </span>
-              <span>Mapa</span>
+              <span>{tx("Mapa", "Map")}</span>
             </Button>
           </nav>
         )}
       </main>
       <div className="stage-footer">
-        <span>KOORDINÁTORSKÉ ROZHRANIE</span>
+        <span>{tx("KOORDINÁTORSKÉ ROZHRANIE", "COORDINATOR INTERFACE")}</span>
         <Button variant="ghost" onClick={reset}>
-          <Icon name="locate" size={13} /> Reštartovať prototyp
+          <Icon name="locate" size={13} /> {tx("Reštartovať prototyp", "Restart prototype")}
         </Button>
       </div>
     </div>
@@ -775,6 +983,8 @@ function Zone({
   empty,
   onClick,
   onReplace,
+  label,
+  replaceLabel,
 }: {
   id: string;
   count: string;
@@ -783,12 +993,14 @@ function Zone({
   empty?: boolean;
   onClick: () => void;
   onReplace?: () => void;
+  label: string;
+  replaceLabel: string;
 }) {
   return (
     <div className={`map-zone zone-${id} ${selected ? "zone-selected" : ""}`}>
       <Button variant="ghost" className="zone-title" onClick={onClick}>
         <span>
-          <i /> Zóna {id}
+          <i /> {label} {id}
         </span>
         <strong>{count}</strong>
       </Button>
@@ -801,7 +1013,7 @@ function Zone({
             variant="ghost"
             className="empty-slot"
             onClick={onReplace}
-            aria-label="Priradiť náhradu"
+            aria-label={replaceLabel}
           >
             <Icon name="plus" size={14} />
           </Button>
