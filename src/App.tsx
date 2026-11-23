@@ -243,11 +243,6 @@ export default function App() {
                       ? "Výber zóny"
                       : "Dobrovoľníci"}
             </Heading>
-            {(screen === "list" || screen === "map") && (
-              <Button variant="icon" aria-label="Nastavenia – mimo rozsahu prototypu">
-                <Icon name="settings" size={21} />
-              </Button>
-            )}
             {screen === "filter" && (
               <Button
                 variant="ghost"
