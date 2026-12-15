@@ -776,12 +776,11 @@ export default function App() {
                   <Icon name="pin" size={14} /> {tx("Do 2 km", "Within 2 km")}
                 </Button>
                 <Button
-                  variant="icon"
+                  variant="ghost"
                   className="toolbar-sliders"
                   onClick={openFilter}
-                  aria-label="Otvoriť filter"
                 >
-                  <Icon name="sliders" size={18} />
+                  <Icon name="sliders" size={18} /> Filter
                 </Button>
               </div>
               )}

@@ -242,7 +242,10 @@
 }
 .toolbar-sliders {
   margin-left: auto;
-  color: #777e72;
+  padding: 7px;
+  gap: 6px;
+  color: var(--muted);
+  --hit-inset: -5px;
 }
 .list-section {
   overflow: auto;
