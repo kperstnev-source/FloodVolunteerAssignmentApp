@@ -427,7 +427,12 @@ export default function App() {
         ) : screen === "map" ? (
           <div className="map-workspace">
             {needsReplacement && dropout && (
-              <div className="dropout-banner" role="alert">
+              <button
+                type="button"
+                className="dropout-banner"
+                aria-live="assertive"
+                onClick={() => openRoleSelection(dropout.zoneId, dropout.member.profession)}
+              >
                 <span className="alert-icon">
                   <Icon name="bell" />
                 </span>
@@ -442,14 +447,11 @@ export default function App() {
                       ? `V Zóne ${dropout.zoneId} chýba profesia ${professionLabel(dropout.member.profession)}.`
                       : `Zone ${dropout.zoneId} is missing a ${professionLabel(dropout.member.profession)}.`}
                   </p>
-                  <Button
-                    variant="secondary"
-                    onClick={() => openRoleSelection(dropout.zoneId, dropout.member.profession)}
-                  >
+                  <span className="dropout-action">
                     {tx("Priradiť náhradu", "Assign replacement")} <Icon name="chevron" size={15} />
-                  </Button>
+                  </span>
                 </div>
-              </div>
+              </button>
             )}
             <div className={`map-area ${needsReplacement ? "map-area--alert" : ""}`}>
               <div className={`map-drawing zoom-${zoom}`}>

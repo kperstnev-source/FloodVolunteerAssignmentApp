@@ -1012,35 +1012,45 @@
 }
 .dropout-banner {
   display: flex;
+  width: auto;
   gap: 10px;
   padding: 13px 14px;
   margin: 19px 20px 0;
-  border: 1px solid #e8dbc9;
+  border: 1px solid #c75b62;
   border-radius: 8px;
-  background: #fdf9f2;
+  background: #fff0f1;
+  color: #642127;
+  text-align: left;
+  white-space: normal;
   animation: appear 0.25s ease-out;
 }
+.dropout-banner:hover {
+  background: #fce7e9;
+}
 .alert-icon {
-  color: #a08351;
+  color: #8f252e;
   margin-top: 1px;
 }
 .dropout-banner strong {
   font-size: 11px;
   font-weight: 600;
-  color: #6e5b3d;
+  color: #642127;
 }
 .dropout-banner p {
   font-size: 9px;
-  color: #746448;
+  color: #762d33;
   margin-top: 5px;
 }
-.dropout-banner .button {
+.dropout-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 10px;
   font-size: 10px;
   padding: 6px 9px;
-  border-color: #e3d6c3;
-  color: #766041;
-  background: #fffdf9;
+  border-radius: 6px;
+  color: white;
+  background: #642127;
 }
 .map-area--alert {
   margin-top: 15px;
