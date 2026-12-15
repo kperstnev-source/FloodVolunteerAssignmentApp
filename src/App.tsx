@@ -262,33 +262,8 @@ export default function App() {
     setToast({ type: "assigned", zoneId, volunteerName: v.name });
     setScreen("map");
   };
-  const reset = () => {
-    setScreen("list");
-    setProfession(null);
-    setDistance(5);
-    setAssignments(emptyAssignments());
-    setPendingVolunteer(null);
-    setDropout(null);
-    setRoleTarget(null);
-    setDropoutOccurred(false);
-    setToast(null);
-    setSelectedZone("A");
-    setLanguage("sk");
-    setSettingsOpen(false);
-  };
-
   return (
     <div className="prototype-stage">
-      <div className="stage-brand">
-        <span className="brand-mark">
-          <Icon name="wave" size={19} />
-        </span>
-        <span>
-          spolu<span className="brand-period">.</span>
-        </span>
-        <span className="stage-divider" />
-        <span className="stage-caption">{tx("Pomoc má svoje miesto.", "Help has its place.")}</span>
-      </div>
       <main className="mobile-app">
         <div className="incident-bar">
           <span>
@@ -450,7 +425,7 @@ export default function App() {
             </div>
           </>
         ) : screen === "map" ? (
-          <>
+          <div className="map-workspace">
             {needsReplacement && dropout && (
               <div className="dropout-banner" role="alert">
                 <span className="alert-icon">
@@ -674,7 +649,7 @@ export default function App() {
                 })}
               </div>
             </div>
-          </>
+          </div>
         ) : screen === "zoneChoice" && pendingVolunteer ? (
           <div className="zone-choice-body">
             <Card className="selected-volunteer">
@@ -967,6 +942,14 @@ export default function App() {
         )}
         {screen !== "filter" && screen !== "zoneChoice" && (
           <nav className="bottom-nav" aria-label={tx("Hlavná navigácia", "Main navigation")}>
+            <div className="sidebar-brand" aria-hidden="true">
+              <span className="brand-mark">
+                <Icon name="wave" size={18} />
+              </span>
+              <span>
+                spolu<span className="brand-period">.</span>
+              </span>
+            </div>
             <Button
               variant="ghost"
               className={screen === "list" ? "nav-active" : ""}
@@ -989,12 +972,6 @@ export default function App() {
           </nav>
         )}
       </main>
-      <div className="stage-footer">
-        <span>{tx("KOORDINÁTORSKÉ ROZHRANIE", "COORDINATOR INTERFACE")}</span>
-        <Button variant="ghost" onClick={reset}>
-          <Icon name="locate" size={13} /> {tx("Reštartovať prototyp", "Restart prototype")}
-        </Button>
-      </div>
     </div>
   );
 }
