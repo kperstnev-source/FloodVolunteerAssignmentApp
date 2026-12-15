@@ -12,7 +12,7 @@ Potrebný je Node.js (verzia 18 alebo novšia).
 Aplikácia sa otvorí na adrese, ktorú vypíše príkaz (štandardne http://localhost:5173).
 
 ## Video
-[odkaz na video na YouTube]
+https://youtu.be/1v0vOfusZxQ
 
 ## Reflexia
 **Pôvodné rozhodnutie, ktoré sa ukázalo ako nesprávne:** Filter som pôvodne navrhol len ako ikonu bez popisu, aby šetril miesto. Pri testovaní ho účastník P1 hľadal takmer 1,5 minúty, lebo ikona nebola zrejmá. Preto je filter teraz tlačidlo s ikonou aj textom „Filter“.
