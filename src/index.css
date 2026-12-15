@@ -59,17 +59,30 @@
   display: flex;
   width: 100%;
 }
-.brand-mark {
+.app-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111;
+}
+.app-logo-mark {
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
-  background: var(--green);
+  flex-shrink: 0;
+  background: #111;
   color: white;
   border-radius: 8px;
 }
-.brand-period {
-  color: #7e9b80;
+.app-logo-mark svg {
+  fill: white;
+  stroke: white;
+}
+.app-logo-text {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -1px;
 }
 .mobile-app {
   width: 100%;
@@ -429,7 +442,7 @@
   background: white;
   z-index: 5;
 }
-.sidebar-brand {
+.sidebar-logo {
   display: none;
 }
 .bottom-nav > .button {
@@ -1175,16 +1188,16 @@
     border-right: 1px solid var(--border);
     background: #f8f9f6;
   }
-  .sidebar-brand {
+  .mobile-logo {
+    display: none;
+  }
+  .sidebar-logo {
     display: flex;
     align-items: center;
     gap: 9px;
     margin: 0 8px 34px;
-    font-size: 20px;
-    font-weight: 750;
-    letter-spacing: -1px;
   }
-  .sidebar-brand .brand-mark {
+  .sidebar-logo .app-logo-mark {
     width: 28px;
     height: 28px;
   }

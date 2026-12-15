@@ -266,6 +266,12 @@ export default function App() {
     <div className="prototype-stage">
       <main className="mobile-app">
         <div className="incident-bar">
+          <div className="app-logo mobile-logo" role="img" aria-label="spolu">
+            <span className="app-logo-mark">
+              <Icon name="heart" size={16} />
+            </span>
+            <span className="app-logo-text">spolu.</span>
+          </div>
           <span>
             <Icon name="wave" size={15} /> {tx("Povodeň", "Flood")} · Bratislava
           </span>
@@ -1012,13 +1018,11 @@ export default function App() {
         )}
         {screen !== "filter" && screen !== "zoneChoice" && (
           <nav className="bottom-nav" aria-label="Hlavná navigácia">
-            <div className="sidebar-brand" aria-hidden="true">
-              <span className="brand-mark">
-                <Icon name="wave" size={18} />
+            <div className="app-logo sidebar-logo" role="img" aria-label="spolu">
+              <span className="app-logo-mark">
+                <Icon name="heart" size={16} />
               </span>
-              <span>
-                spolu<span className="brand-period">.</span>
-              </span>
+              <span className="app-logo-text">spolu.</span>
             </div>
             <Button
               variant="ghost"
