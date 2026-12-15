@@ -278,7 +278,7 @@ export default function App() {
             {(screen === "filter" || screen === "replacement" || screen === "zoneChoice") && (
               <Button
                 variant="icon"
-                aria-label={tx("Späť", "Back")}
+                aria-label="Späť"
                 onClick={() =>
                   setScreen(screen === "filter" || screen === "zoneChoice" ? "list" : "map")
                 }
@@ -302,7 +302,7 @@ export default function App() {
             {(screen === "list" || screen === "map") && (
               <Button
                 variant="icon"
-                aria-label={tx("Nastavenia", "Settings")}
+                aria-label="Nastavenia"
                 onClick={() => setSettingsOpen(true)}
               >
                 <Icon name="settings" size={21} />
@@ -497,7 +497,7 @@ export default function App() {
                     stroke="#b5a78c"
                     strokeDasharray="5 4"
                   />
-                  <g fill="#90958c" fontFamily="Inter, sans-serif" fontSize="9">
+                  <g fill="#565c55" fontFamily="Inter, sans-serif" fontSize="9">
                     <text x="124" y="78">
                       Špitálska
                     </text>
@@ -510,11 +510,18 @@ export default function App() {
                     <text x="27" y="39" letterSpacing="2">
                       STARÉ MESTO
                     </text>
-                    <text x="300" y="406" fill="#7197a1" fontSize="12">
+                    <text x="300" y="406" fill="#476b73" fontSize="12">
                       Dunaj
                     </text>
                   </g>
                 </svg>
+                <ul className="visually-hidden">
+                  {zoneIds.map((zoneId) => (
+                    <li key={zoneId}>
+                      Zóna {zoneId}: {zoneCount(zoneId)}/{zoneCapacity(zoneId)}
+                    </li>
+                  ))}
+                </ul>
                 <Zone
                   id="A"
                   count={`${zoneCount("A")}/3`}
@@ -561,14 +568,14 @@ export default function App() {
               <div className="map-controls">
                 <Button
                   variant="icon"
-                  aria-label={tx("Priblížiť mapu", "Zoom in")}
+                  aria-label="Priblížiť mapu"
                   onClick={() => setZoom(2)}
                 >
                   <Icon name="plus" size={18} />
                 </Button>
                 <Button
                   variant="icon"
-                  aria-label={tx("Vycentrovať mapu", "Centre map")}
+                  aria-label="Vycentrovať mapu"
                   onClick={() => setZoom(1)}
                 >
                   <Icon name="locate" size={18} />
@@ -764,7 +771,7 @@ export default function App() {
                   variant="icon"
                   className="toolbar-sliders"
                   onClick={openFilter}
-                  aria-label={tx("Otvoriť filter", "Open filter")}
+                  aria-label="Otvoriť filter"
                 >
                   <Icon name="sliders" size={18} />
                 </Button>
@@ -784,7 +791,7 @@ export default function App() {
                     setProfession(null);
                     setDistance(5);
                   }}
-                  aria-label={tx("Zrušiť filtre", "Clear filters")}
+                  aria-label="Zrušiť filtre"
                 >
                   <Icon name="close" size={14} />
                 </Button>
@@ -912,6 +919,13 @@ export default function App() {
                       <path d="M170 0v430M330 0v455M0 111h600M0 249h600M0 374h600" />
                     </g>
                   </svg>
+                  <ul className="visually-hidden">
+                    {zoneIds.map((zoneId) => (
+                      <li key={zoneId}>
+                        Zóna {zoneId}: {zoneCount(zoneId)}/{zoneCapacity(zoneId)}
+                      </li>
+                    ))}
+                  </ul>
                   {zoneIds.map((zoneId) => (
                     <Zone
                       key={zoneId}
@@ -971,7 +985,7 @@ export default function App() {
                 </div>
                 <Button
                   variant="icon"
-                  aria-label={tx("Zavrieť nastavenia", "Close settings")}
+                  aria-label="Zavrieť nastavenia"
                   onClick={() => setSettingsOpen(false)}
                 >
                   <Icon name="close" size={18} />
@@ -995,7 +1009,7 @@ export default function App() {
           </div>
         )}
         {screen !== "filter" && screen !== "zoneChoice" && (
-          <nav className="bottom-nav" aria-label={tx("Hlavná navigácia", "Main navigation")}>
+          <nav className="bottom-nav" aria-label="Hlavná navigácia">
             <div className="sidebar-brand" aria-hidden="true">
               <span className="brand-mark">
                 <Icon name="wave" size={18} />
@@ -1007,6 +1021,8 @@ export default function App() {
             <Button
               variant="ghost"
               className={screen === "list" ? "nav-active" : ""}
+              aria-label="Dobrovoľníci"
+              aria-current={screen === "list" ? "page" : undefined}
               onClick={() => setScreen("list")}
             >
               <Icon name="users" size={22} />
@@ -1015,6 +1031,8 @@ export default function App() {
             <Button
               variant="ghost"
               className={screen === "map" || screen === "replacement" ? "nav-active" : ""}
+              aria-label="Mapa"
+              aria-current={screen === "map" || screen === "replacement" ? "page" : undefined}
               onClick={() => setScreen("map")}
             >
               <span className="nav-map-icon">
@@ -1053,7 +1071,13 @@ function Zone({
 }) {
   return (
     <div className={`map-zone zone-${id} ${selected ? "zone-selected" : ""}`}>
-      <Button variant="ghost" className="zone-title" onClick={onClick}>
+      <Button
+        variant="ghost"
+        className="zone-title"
+        onClick={onClick}
+        aria-label={`Zóna ${id}: obsadenosť ${count}`}
+        aria-pressed={selected}
+      >
         <span>
           <i /> {label} {id}
         </span>
@@ -1068,7 +1092,7 @@ function Zone({
             variant="ghost"
             className="empty-slot"
             onClick={onReplace}
-            aria-label={replaceLabel}
+            aria-label={`Priradiť náhradu v zóne ${id}`}
           >
             <Icon name="plus" size={14} />
           </Button>

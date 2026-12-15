@@ -6,7 +6,7 @@
   --surface: #f5f5f3;
   --stage: #eeefec;
   --text: #252924;
-  --muted: #7a7e77;
+  --muted: #5f645e;
   --border: #e6e7e2;
   --green: #354c3e;
   --green-soft: #edf2ed;
@@ -36,8 +36,12 @@
     opacity: 0.45;
   }
   button:focus-visible,
-  input:focus-visible {
-    outline: 3px solid #83a58c;
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a[href]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 3px solid #356845;
     outline-offset: 3px;
   }
   button {
@@ -141,6 +145,14 @@
   font-weight: 550;
   padding: 11px var(--space-4);
   white-space: nowrap;
+  position: relative;
+  --hit-inset: -2px;
+}
+.button::after {
+  content: "";
+  position: absolute;
+  inset: var(--hit-inset);
+  border-radius: 10px;
 }
 .button--primary {
   background: var(--green);
@@ -172,6 +184,7 @@
   width: 34px;
   height: 34px;
   flex-shrink: 0;
+  --hit-inset: -5px;
 }
 .title-row > .button--icon:first-child {
   margin-left: -8px;
@@ -240,7 +253,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
-  color: #858a81;
+  color: #626760;
   font-size: 9px;
   font-weight: 550;
   letter-spacing: 1px;
@@ -286,23 +299,23 @@
 }
 .sage {
   background: #e8ede5;
-  color: #63705b;
+  color: #53604d;
 }
 .sand {
   background: #f0eae0;
-  color: #877558;
+  color: #6f6048;
 }
 .lavender {
   background: #edebf2;
-  color: #7b728a;
+  color: #625b70;
 }
 .blue {
   background: #e6edf1;
-  color: #66808b;
+  color: #526b76;
 }
 .rose {
   background: #f1e9e7;
-  color: #977b75;
+  color: #755f5a;
 }
 .volunteer-info {
   min-width: 0;
@@ -334,7 +347,7 @@
   align-items: center;
   gap: 4px;
   background: #eff4ec;
-  color: #69805a;
+  color: #4f653f;
   border: 1px solid #e6edde;
   border-radius: 4px;
   padding: 3px 6px;
@@ -361,7 +374,7 @@
   font-size: 10px;
 }
 .distance-note {
-  color: #a0a398;
+  color: #626760;
   margin-left: 2px;
   font-size: 9px;
 }
@@ -370,6 +383,7 @@
   padding: 5px 9px;
   font-size: 10px;
   gap: 6px;
+  --hit-inset: -8px;
 }
 .assign-button--lukas {
   display: flex;
@@ -387,7 +401,7 @@
   justify-content: center;
   gap: 6px;
   font-size: 9px;
-  color: #a0a599;
+  color: #626760;
   margin-top: 22px;
 }
 .list-end .live-dot {
@@ -404,6 +418,7 @@
 }
 .active-filters .button {
   padding: 2px;
+  --hit-inset: -10px;
 }
 .bottom-nav {
   display: flex;
@@ -422,7 +437,7 @@
   width: 120px;
   gap: 5px;
   padding: 5px;
-  color: #95998f;
+  color: #626760;
   font-size: 10px;
   border-radius: 8px;
 }
@@ -510,8 +525,8 @@
 .range {
   width: 100%;
   accent-color: var(--green);
-  margin: 26px 0 13px;
-  height: 4px;
+  margin: 6px 0 -7px;
+  height: 44px;
   cursor: pointer;
 }
 .range-labels {
@@ -529,7 +544,7 @@
   padding: 16px;
 }
 .info-icon {
-  color: #8a9383;
+  color: #60685c;
   padding-top: 2px;
 }
 .filter-info strong {
@@ -668,7 +683,7 @@
   padding: 4px 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  color: #747b6e;
+  color: #5e6658;
   background: white;
   font-size: 9px;
 }
@@ -813,6 +828,7 @@
   border-radius: 50%;
   padding: 0;
   color: var(--green);
+  --hit-inset: -11px;
 }
 .map-key {
   position: absolute;
@@ -825,7 +841,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #757d6c;
+  color: #5d6558;
 }
 .map-key i {
   width: 5px;
@@ -842,13 +858,14 @@
   background: white;
   border: 1px solid var(--border);
   border-radius: 6px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 2px 4px #00000005;
 }
 .map-controls > .button {
   width: 30px;
   height: 30px;
   border-radius: 0;
+  --hit-inset: -7px;
 }
 .map-controls > .button + .button {
   border-top: 1px solid var(--border);
@@ -876,7 +893,7 @@
   font-size: 12px;
   font-weight: 550;
   background: #f1f2ed;
-  color: #8a8c7f;
+  color: #5f645d;
   border-radius: 5px;
   padding: 6px 9px;
 }
@@ -895,11 +912,11 @@
   align-items: center;
   font-size: 8px;
   letter-spacing: 0.8px;
-  color: #8b9085;
+  color: #62675f;
 }
 .team-heading > span + span {
   letter-spacing: 0;
-  color: #85947c;
+  color: #586652;
   font-size: 9px;
 }
 .team-avatars {
@@ -930,7 +947,7 @@
   height: 28px;
   flex-shrink: 0;
   border-radius: 50%;
-  color: #778071;
+  color: #5d6658;
   background: var(--green-soft);
 }
 .role-copy {
@@ -952,7 +969,7 @@
   font-size: 9px;
 }
 .role-copy em {
-  color: #9a7653;
+  color: #76583c;
   font-style: normal;
 }
 .role-add {
@@ -961,6 +978,7 @@
   padding: 5px 8px;
   color: var(--green);
   font-size: 9px;
+  --hit-inset: -8px;
 }
 .team-person {
   display: flex;
@@ -980,7 +998,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #7e8c73;
+  color: #5d6857;
   font-size: 9px;
   font-weight: 400;
 }
@@ -1013,7 +1031,7 @@
 }
 .dropout-banner p {
   font-size: 9px;
-  color: #a08e71;
+  color: #746448;
   margin-top: 5px;
 }
 .dropout-banner .button {
@@ -1081,6 +1099,17 @@
 .settings-heading .button {
   margin-top: -5px;
   margin-right: -5px;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 .language-switch {
   display: grid;
