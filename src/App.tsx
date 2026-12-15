@@ -715,8 +715,9 @@ export default function App() {
             </div>
           </div>
         ) : (
-          <>
-            {screen === "replacement" ? (
+          <div className={`volunteer-workspace ${screen === "list" ? "volunteer-workspace--overview" : ""}`}>
+            <div className="volunteer-column">
+              {screen === "replacement" ? (
               <div className="replacement-context">
                 <span className="zone-letter">{roleTarget?.zoneId}</span>
                 <div>
@@ -737,7 +738,7 @@ export default function App() {
                   {roleTarget ? professionLabel(roleTarget.profession) : ""}
                 </span>
               </div>
-            ) : (
+              ) : (
               <div className="list-toolbar">
                 <Button
                   variant="secondary"
@@ -768,8 +769,8 @@ export default function App() {
                   <Icon name="sliders" size={18} />
                 </Button>
               </div>
-            )}
-            {filtered && screen === "list" && (
+              )}
+              {filtered && screen === "list" && (
               <div className="active-filters">
                 <span>
                   {profession
@@ -788,8 +789,8 @@ export default function App() {
                   <Icon name="close" size={14} />
                 </Button>
               </div>
-            )}
-            <div className="list-section">
+              )}
+              <div className="list-section">
               <div className="section-label">
                 <span>
                   {screen === "replacement"
@@ -882,8 +883,61 @@ export default function App() {
                 <span className="live-dot" />{" "}
                 {tx("Údaje sa priebežne aktualizujú", "Data updates continuously")}
               </div>
+              </div>
             </div>
-          </>
+            {screen === "list" && (
+              <aside className="desktop-map-overview" aria-label={tx("Prehľad mapy", "Map overview")}>
+                <div className="desktop-map-heading">
+                  <div>
+                    <strong>{tx("Operačné zóny", "Operational zones")}</strong>
+                    <span>{tx("Bratislava · aktuálny stav", "Bratislava · current status")}</span>
+                  </div>
+                  <Button variant="secondary" onClick={() => setScreen("map")}>
+                    {tx("Otvoriť mapu", "Open map")} <Icon name="chevron" size={14} />
+                  </Button>
+                </div>
+                <div className="desktop-map-canvas">
+                  <svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <rect width="600" height="520" fill="#f0f1ec" />
+                    <g fill="#e5e8df" stroke="#dce0d5">
+                      <path d="M15 18h140v78H15zM185 18h130v78H185zM345 18h235v78H345zM15 128h140v105H15zM185 128h130v105H185zM345 128h235v105H345zM15 266h140v90H15zM185 266h130v90H185zM345 266h235v90H345z" />
+                    </g>
+                    <path
+                      d="M-40 455C125 345 245 545 410 430S555 420 650 470"
+                      stroke="#c3dbe0"
+                      strokeWidth="78"
+                      fill="none"
+                    />
+                    <g stroke="white" strokeWidth="13" fill="none">
+                      <path d="M170 0v430M330 0v455M0 111h600M0 249h600M0 374h600" />
+                    </g>
+                  </svg>
+                  {zoneIds.map((zoneId) => (
+                    <Zone
+                      key={zoneId}
+                      id={zoneId}
+                      count={`${zoneCount(zoneId)}/${zoneCapacity(zoneId)}`}
+                      label={tx("Zóna", "Zone")}
+                      replaceLabel={tx("Priradiť náhradu", "Assign replacement")}
+                      selected={selectedZone === zoneId}
+                      onClick={() => {
+                        setSelectedZone(zoneId);
+                        setScreen("map");
+                      }}
+                      names={zoneMembers(zoneId).map((member) => member.name)}
+                      empty={Boolean(needsReplacement && dropout?.zoneId === zoneId)}
+                      onReplace={() =>
+                        dropout && openRoleSelection(dropout.zoneId, dropout.member.profession)
+                      }
+                    />
+                  ))}
+                  <span className="map-key">
+                    <i /> {tx("Operačné zóny", "Operational zones")}
+                  </span>
+                </div>
+              </aside>
+            )}
+          </div>
         )}
         {toast && (
           <div className="toast" role="status">

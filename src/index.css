@@ -225,6 +225,16 @@
   scrollbar-width: none;
   background: var(--bg);
 }
+.volunteer-workspace,
+.volunteer-column {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.desktop-map-overview {
+  display: none;
+}
 .section-label {
   display: flex;
   justify-content: space-between;
@@ -1242,8 +1252,83 @@
     border: 1px solid var(--border);
     border-radius: 12px;
   }
-  .volunteer-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .volunteer-workspace--overview {
+    display: grid;
+    grid-template-columns: minmax(360px, 0.8fr) minmax(480px, 1.2fr);
+    gap: 24px;
+    padding: 22px 40px 32px;
+  }
+  .volunteer-workspace--overview .list-toolbar {
+    margin: 0 0 19px;
+  }
+  .volunteer-workspace--overview .active-filters {
+    margin-inline: 0;
+  }
+  .volunteer-workspace--overview .list-section {
+    padding: 0;
+  }
+  .volunteer-workspace--overview .volunteer-list {
+    grid-template-columns: 1fr;
+  }
+  .desktop-map-overview {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+  }
+  .desktop-map-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .desktop-map-heading strong,
+  .desktop-map-heading span {
+    display: block;
+  }
+  .desktop-map-heading strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .desktop-map-heading span {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .desktop-map-heading .button {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+  .desktop-map-canvas {
+    position: relative;
+    flex: 1;
+    min-height: 420px;
+    overflow: hidden;
+    background: #f0f1ec;
+  }
+  .desktop-map-canvas > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .desktop-map-canvas .zone-A {
+    left: 9%;
+    top: 18%;
+  }
+  .desktop-map-canvas .zone-B {
+    right: 9%;
+    top: 41%;
+  }
+  .desktop-map-canvas .zone-C {
+    left: 32%;
+    top: 65%;
   }
   .list-toolbar,
   .replacement-context {
